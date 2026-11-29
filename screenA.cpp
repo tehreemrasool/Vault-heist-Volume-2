@@ -106,9 +106,9 @@ void MainMenuScreen::handleInput()
         {
             Vector2f click = window.mapPixelToCoords(Vector2i(e.mouseButton.x, e.mouseButton.y));        //<-
             if (button.getGlobalBounds().contains(click))
-                nextScreen = 24;
+                nextScreen = 2;
             else if (instructionButton.getGlobalBounds().contains(click))
-                nextScreen = 22;
+                nextScreen = 3;
             else if (leaderboardButton.getGlobalBounds().contains(click))
                 nextScreen = 26;
             else if (extraButton.getGlobalBounds().contains(click))
@@ -149,3 +149,5 @@ void MainMenuScreen::draw()
     window.draw(extraButton);
     window.draw(extraText);
 }
+
+
