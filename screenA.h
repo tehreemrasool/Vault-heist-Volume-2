@@ -57,7 +57,6 @@ class MainMenuScreen : public Screen {
     int nextScreen;
 
     void styleButton(ConvexShape& btn, Text& txt, const string& label, float x, float y, Color outlineCol);
-    //void updateCyberHover(ConvexShape& btn, Vector2f mouse, Color normalOutline, Color hoverOutline);
 
 public:
     MainMenuScreen(RenderWindow& win);
@@ -66,4 +65,64 @@ public:
     void update(float time) override;
     int getNextScreen() const override { return nextScreen; }
     void onEnter() override;
+};
+
+
+//-------------------------------MAP SCREEN (Screen ID 2)-------------------------------------- 
+
+class Map :public Screen
+{
+    Font font;
+    Text level1_1;
+    Text level1_2;
+
+    Text level2_1;
+    Text level2_2;
+
+    Text level3_1;
+    Text level3_2;
+
+    Text level4_1;
+    Text level4_2;
+
+    Text level5_1;
+    Text level5_2;
+
+    Texture backgroundTexture;
+    Sprite background;
+    int nextScreen;
+
+public:
+    Map(RenderWindow& win);
+    void draw() override;
+    void handleInput() override;
+    void update(float time) override;
+    int getNextScreen() const override { return nextScreen; }
+    void onEnter() override;
+
+    
+
+
+};
+
+
+//------------------------INSTRUCTION SCREEN (SCREENID #3)-------------------------------
+
+class instructionWindow :public Screen
+{
+    Font font;
+    Text instructions;
+    Texture backgroundTexture;
+    Sprite background;
+    RectangleShape square;
+    int nextScreen;
+    int targetScreen;
+
+public:
+    instructionWindow(RenderWindow& window);
+    void draw() override;
+    void update(float time) override;
+    int getNextScreen() const override { return nextScreen; }
+    void onEnter() override;
+    void handleInput() override;
 };

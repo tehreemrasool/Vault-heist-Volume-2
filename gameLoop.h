@@ -25,6 +25,8 @@ inline void gameLoop(RenderWindow &window)
 
 
     MainMenuScreen menu(window);
+    Map map(window);
+    instructionWindow instructions(window);
     Screen* current = &menu;
     int currentId = 1;
     int pausedId = 0;
@@ -48,9 +50,6 @@ inline void gameLoop(RenderWindow &window)
             window.close();
             break;
         }
-
-       
-
         
         if (next == 99)
         {
@@ -77,6 +76,10 @@ inline void gameLoop(RenderWindow &window)
                     current = &menu;
                     pausedId = 0;
                 }
+                else if (pendingScreen == 2)
+                    current = &map;
+                else if (pendingScreen == 3)
+                    current = &instructions;
 
                 currentId = pendingScreen;
 
