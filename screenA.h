@@ -8,7 +8,7 @@
 using namespace sf;
 using namespace std;
 
-bool isMouseOver(RenderWindow& w, float x, float y, float width, float height);
+inline bool isMouseOver(RenderWindow& w, float x, float y, float width, float height);
 
 class Screen {
 protected:
