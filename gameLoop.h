@@ -3,12 +3,13 @@
 #include <iostream>
 #include "helpers.h"
 #include "screenA.h"
+#include "levels.h"
 
 using namespace std;
 using namespace sf;
 #include <cmath>
 
-inline void gameLoop(RenderWindow &window)
+inline void gameLoop(RenderWindow& window)
 {
     window.setFramerateLimit(60);
     Music music;
@@ -27,6 +28,7 @@ inline void gameLoop(RenderWindow &window)
     MainMenuScreen menu(window);
     Map map(window);
     instructionWindow instructions(window);
+    LevelOne level1(window);
     Screen* current = &menu;
     int currentId = 1;
     int pausedId = 0;
@@ -45,18 +47,18 @@ inline void gameLoop(RenderWindow &window)
         float dt = clock.restart().asSeconds();
         int next = current->getNextScreen();
         current->handleInput();
-        if (next == 99 )
-        {
-            window.close();
-            break;
-        }
-        
         if (next == 99)
         {
             window.close();
             break;
         }
-        
+
+        if (next == 99)
+        {
+            window.close();
+            break;
+        }
+
         if (!transitioning && next != currentId)
         {
             pendingScreen = next;
@@ -80,6 +82,8 @@ inline void gameLoop(RenderWindow &window)
                     current = &map;
                 else if (pendingScreen == 3)
                     current = &instructions;
+                else if (pendingScreen == 4)
+                    current = &level1;
 
                 currentId = pendingScreen;
 

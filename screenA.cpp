@@ -58,7 +58,7 @@ MainMenuScreen::MainMenuScreen(RenderWindow& win) : Screen(win), nextScreen(1)
     styleButton(button, buttonText, "ENTER THE MAZE", 60, 315, goldOutline);
     styleButton(instructionButton, buttontext2, "INSTRUCTIONS", 60, 388, normalOutline);
     styleButton(leaderboardButton, leaderboardText, "LEADERBOARD", 60, 461, normalOutline);
-    styleButton(extraButton, extraText, "SAND BOX", 60, 534, normalOutline);
+    styleButton(extraButton, extraText, "EXIT", 60, 534, normalOutline);
 
     storyBox.setSize(Vector2f(500, 300));
     storyBox.setPosition(700, 350);
@@ -112,7 +112,7 @@ void MainMenuScreen::handleInput()
             else if (leaderboardButton.getGlobalBounds().contains(click))
                 nextScreen = 26;
             else if (extraButton.getGlobalBounds().contains(click))
-                nextScreen = 23;
+                nextScreen = 99;
 
             levelNumber = 1;
         }

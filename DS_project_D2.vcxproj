@@ -151,14 +151,18 @@ sfml-audio.lib</AdditionalDependencies>
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="graph.h" />
     <ClCompile Include="gameLoop.h" />
     <ClCompile Include="helpers.h" />
     <ClCompile Include="instructions.cpp" />
+    <ClCompile Include="level1.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="map.cpp" />
     <ClCompile Include="screenA.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="cityGraph.h" />
+    <ClInclude Include="levels.h" />
     <ClInclude Include="screenA.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
