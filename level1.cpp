@@ -85,7 +85,19 @@ void LevelOne::handleInput()
     while (window.pollEvent(e))
     {
         if (e.type == Event::Closed) nextScreen = 99;
+        if (e.type == Event::KeyPressed && e.key.code == Keyboard::N)
+        {
+            nextScreen = 5;
+            continue;
+        }
 
+        if (won)
+        {
+            if ((e.type == Event::KeyPressed && e.key.code == Keyboard::Enter) ||
+                (e.type == Event::MouseButtonPressed && e.mouseButton.button == Mouse::Left))
+                nextScreen = 5;
+            continue;
+        }
         if (e.type == Event::KeyPressed)
         {
             if (e.key.code == Keyboard::BackSpace)
@@ -146,6 +158,7 @@ void LevelOne::handleInput()
                     pickedNodes[clicked] = !pickedNodes[clicked];
             }
         }
+        if (score >= WIN_SCORE) won = true;
     }
 }
 
@@ -264,8 +277,14 @@ void LevelOne::draw()
     window.clear(Color(8, 16, 22));
 
     drawText("LEVEL 1.1  -  MAP THE CITY", 60, 25, 40, LIGHT);
-    drawText("Score: " + to_string(score) + "     |     ESC: Return to Map", 60, 78, 22, GREEN);
-
+    if (won)
+    {
+        RectangleShape dim(Vector2f(1280, 720));
+        dim.setFillColor(Color(0, 0, 0, 200));
+        window.draw(dim);
+        drawText("LEVEL 1.1 COMPLETE!", 640, 290, 60, GOLD, true);
+        drawText("Click or press ENTER to continue to Level 1.2", 640, 370, 28, GREEN, true);
+    }
     RectangleShape panel(Vector2f(520, 385));
     panel.setPosition(710, 125);
     panel.setFillColor(Color(12, 22, 28));
@@ -289,4 +308,5 @@ void LevelOne::draw()
     else drawEdgeList();
 
     drawQuestionPanel();
+    drawText("Score: " + to_string(score) + "/" + to_string(WIN_SCORE) + "     |     ESC: Return to Map     |     N: Next level (test)", 60, 78, 22, GREEN);
 }
