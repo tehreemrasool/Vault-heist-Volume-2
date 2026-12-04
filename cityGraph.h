@@ -38,7 +38,6 @@ struct CityGraph
         edgeList.addEdge(u, v);
     }
 
-    // Builds exactly `groups` connected components (no edges between groups)
     void generateGroups(int groups, int extraPerGroup, FloatRect bounds, float minSpacing = 100.f)
     {
         placeNodes(bounds, minSpacing);
@@ -56,12 +55,8 @@ struct CityGraph
             int members[32];
             int m = 0;
             for (int i = g; i < V; i += groups) members[m++] = order[i];
-
-            // spanning tree inside the group
             for (int k = 1; k < m; k++)
                 addStreet(members[k], members[rand() % k]);
-
-            // a few extra edges inside the group
             for (int e = 0; e < extraPerGroup; e++)
                 for (int tries = 0; tries < 20; tries++)
                 {
@@ -72,7 +67,6 @@ struct CityGraph
         delete[] order;
 
     }
-        // Places nodes randomly inside bounds with minimum spacing
         void placeNodes(FloatRect bounds, float minSpacing = 115.f)
         {
             for (int i = 0; i < V; i++)
@@ -102,18 +96,15 @@ struct CityGraph
                         placed = true;
                     }
                 }
-                // Fallback grid position if space is tight
                 if (!placed)
                     position[i] = Vector2f(bounds.left + (i % 3) * 180.f, bounds.top + (i / 3) * 160.f);
             }
         }
 
-        // Generates a random connected undirected graph and random non-overlapping node positions
         void generateRandom(int targetEdges, FloatRect bounds, float minSpacing = 115.f)
         {
             placeNodes(bounds, minSpacing);
 
-            // 2. Build a random spanning tree first so every district is reachable
             int* order = new int[V];
             for (int i = 0; i < V; i++) order[i] = i;
             for (int i = V - 1; i > 0; i--)
@@ -133,7 +124,6 @@ struct CityGraph
             }
             delete[] order;
 
-            // 3. Add extra random edges until targetEdges is reached
             int maxPossible = V * (V - 1) / 2;
             if (targetEdges > maxPossible) targetEdges = maxPossible;
 
@@ -150,7 +140,6 @@ struct CityGraph
                 safety++;
             }
         }
-    // Returns clicked vertex index, or -1 if none clicked
     int getClickedNode(Vector2f click, float radius = 28.f) const
     {
         for (int i = 0; i < V; i++)
@@ -164,7 +153,6 @@ struct CityGraph
     }
 };
 
-// Generic helper to draw a thick line between two points
 inline void drawGraphEdge(RenderWindow& window, Vector2f a, Vector2f b, float thickness, Color color)
 {
     Vector2f d = b - a;
@@ -176,7 +164,6 @@ inline void drawGraphEdge(RenderWindow& window, Vector2f a, Vector2f b, float th
     window.draw(line);
 }
 
-// Generic graph renderer usable in ANY level
 inline void drawCityGraph(
     RenderWindow& window,
     const CityGraph& g,
@@ -190,15 +177,11 @@ inline void drawCityGraph(
     const Color BLUE{ 70, 140, 220 };
     const Color GREEN{ 135, 250, 192 };
     const Color LIGHT{ 230, 240, 242 };
-
-    // 1. Draw all edges
     for (int i = 0; i < g.edgeList.size(); i++)
     {
         Edge e = g.edgeList.get(i);
         drawGraphEdge(window, g.position[e.u], g.position[e.v], 4.f, GREY);
     }
-
-    // 2. Draw all vertices
     for (int i = 0; i < g.V; i++)
     {
         bool isTarget = (i == targetNode);
@@ -220,7 +203,6 @@ inline void drawCityGraph(
         window.draw(label);
     }
 }
-// state: 0 normal | 1 visited | 2 frontier | 3 current | 4 selected | 10+k solved component k
 inline void drawCityGraphStates(RenderWindow& window, const CityGraph& g, const Font& font,
     float radius, const int* state, const string* tags)
 {

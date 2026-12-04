@@ -2,23 +2,29 @@
 #pragma once
 #include <iostream>
 using namespace std;
+#include <climits>
+
 struct Node
 {
 	int vertex;
 	Node* next;
+	int distance;
 
 	Node(int v)
 	{
 		vertex = v;
 		next = NULL;
-
+		distance = INT_MAX;
 	}
+
+	
 };
 
 class Graph
 {
 	int vertices;
 	Node** adjList;
+	Node** vertexNodes;
 	bool *visitedNodes;
 	bool* visitedNodesDFS;
 	int* stack;
@@ -38,12 +44,14 @@ public:
 		stack = new int[v];
 		adjList = new Node * [v];
 		visitedNodes = new bool[v];
+		vertexNodes = new Node * [v];
 		visitedNodesDFS = new bool[v];
 		queue = new int[v];
 		for (int i = 0; i < v; i++)
 		{
 			discovered[i] = 0;
 			adjList[i] = NULL;
+			vertexNodes[i] = new Node(i);
 			visitedNodes[i] = false;
 			visitedNodesDFS[i] = false;
 		}
@@ -56,14 +64,16 @@ public:
 			{
 				Node* old = adjList[i];
 				adjList[i] = old->next;
+				delete vertexNodes[i];
 				delete old;
 			}
 		}
 		delete[] visitedNodes; delete[] visitedNodesDFS;
 		delete[] stack; delete[] discovered; delete[] queue;
 		delete[] adjList;
+		delete[]vertexNodes;
 	}
-
+	
 	void addOneDirection(int src, int dest)
 	{
 		Node* newNode = new Node(dest);
@@ -125,10 +135,10 @@ public:
 
 	bool checkBFS(int next)
 	{
-		if (front > rear || queue[front] != next) return false;   // must be front of queue
+		if (front > rear || queue[front] != next) return false;   
 		front++;
 		visitedNodes[next] = true;
-		for (int i = 0; i < vertices; i++)                      // ascending order
+		for (int i = 0; i < vertices; i++)                      
 			if (hasEdge(next, i) && !discovered[i])
 			{
 				queue[++rear] = i;
@@ -150,9 +160,9 @@ public:
 	{
 		if (visitedNodesDFS[next]) return false;
 		int t = top;
-		while (t >= 0 && !hasUnvisitedNeighbor(stack[t])) t--;     // find where we must be
-		if (t < 0 || !hasEdge(stack[t], next)) return false;       // no changes made on failure
-		top = t;                                                   // backtrack only now
+		while (t >= 0 && !hasUnvisitedNeighbor(stack[t])) t--;     
+		if (t < 0 || !hasEdge(stack[t], next)) return false;       
+		top = t;                                                   
 		stack[++top] = next;
 		visitedNodesDFS[next] = true;
 		return true;
@@ -255,6 +265,130 @@ public:
 		return count;
 	}
 
+	int costOf(int u, int v)
+	{
+
+	}
+
+
+	//-----------------DIJKSTRA ALGO
+
+
+	void startDijkstra(Node* curr, bool visited[], int n)
+	{
+		if (n >= vertices || curr == NULL)
+			return;
+
+		int u = curr->vertex;
+
+		Node* temp = adjList[u];
+
+		while (temp != NULL)
+		{
+			int v = temp->vertex;
+
+			if (!visited[v])
+			{
+				int cost = costOf(u, v);
+
+				int du = curr->distance;
+				int dv = vertexNodes[v]->distance;
+
+				int d = du + cost;
+
+				if (d < dv)
+				{
+					vertexNodes[v]->distance = d;
+				}
+			}
+
+			temp = temp->next;
+		}
+		visited[u] = true;
+		Node* shortest = NULL;
+
+		for (int i = 0; i < vertices; i++)
+		{
+			if (!visited[i])
+			{
+				if (shortest == NULL ||
+					vertexNodes[i]->distance < shortest->distance)
+				{
+					shortest = vertexNodes[i];
+				}
+			}
+		}
+
+		if (shortest == NULL || shortest->distance == INT_MAX)
+			return;
+		startDijkstra(shortest, visited, n + 1);
+	}
+
+	void dijkstra(int source)
+	{
+		bool* visited = new bool[vertices];
+		for (int i = 0; i < vertices; i++)
+		{
+			visited[i] = false;
+			vertexNodes[i]->distance = INT_MAX;
+		}
+
+		vertexNodes[source]->distance = 0;
+		startDijkstra(vertexNodes[source], visited, 0);
+		//for (int i = 0; i < vertices; i++)
+		//{
+		//	cout << "Distance from " << source
+		//		<< " to " << i << " = ";
+
+		//	if (vertexNodes[i]->distance == INT_MAX)
+		//		cout << "Unreachable";
+		//	else
+		//		cout << vertexNodes[i]->distance;
+
+		//	cout << endl;
+		//}
+
+		delete[] visited;
+	}
+
+
+	//-----------------bellman ford algo
+
+	void bellmanFord(int source)
+	{
+		// Initialize distances
+		for (int i = 0; i < vertices; i++)
+		{
+			vertexNodes[i]->distance = INT_MAX;
+		}
+
+		vertexNodes[source]->distance = 0;
+		for (int i = 0; i < vertices - 1; i++)
+		{
+			for (int u = 0; u < vertices; u++)
+			{
+				Node* temp = adjList[u];
+
+				while (temp != NULL)
+				{
+					int v = temp->vertex;
+					int cost = costOf(u, v);
+
+					if (vertexNodes[u]->distance != INT_MAX)
+					{
+						int d = vertexNodes[u]->distance + cost;
+
+						if (d < vertexNodes[v]->distance)
+						{
+							vertexNodes[v]->distance = d;
+						}
+					}
+
+					temp = temp->next;
+				}
+			}
+		}
+	}
 
 	
 };

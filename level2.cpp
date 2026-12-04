@@ -40,23 +40,22 @@ void LevelTwo::newQuestion()
         startNode = rand() % V;
 
         if (questionType == Q_BFS)
-            city->list.startBFS(startNode);           // player clicks the start node first
+            city->list.startBFS(startNode);           
         else
         {
-            city->list.startDFS(startNode);           // start is already visited
+            city->list.startDFS(startNode);           
             visited[startNode] = true;
             order[orderCount++] = startNode;
         }
     }
     else if (questionType == Q_COMP)
     {
-        int groups = 2 + rand() % 2;                  // 2 or 3 components
+        int groups = 2 + rand() % 2;                  
         city->generateGroups(groups, 1, area, 100.f);
         compCount = city->list.labelComponents(comp);
     }
-    else // Q_CYCLE
+    else 
     {
-        // tree (no cycle) or tree + 1 edge (exactly one cycle)
         city->generateRandom(rand() % 2 ? V - 1 : V, area, 105.f);
         hasCycle = city->list.detectCycle();
     }
@@ -71,7 +70,7 @@ void LevelTwo::submitComponent()
     int count = 0;
     for (int i = 0; i < V; i++)
     {
-        if (solvedComp[i] != -1) continue;                   // already solved nodes are ignored
+        if (solvedComp[i] != -1) continue;                   
         if (picked[i] != (comp[i] == compStep)) ok = false;
         if (picked[i]) count++;
     }
