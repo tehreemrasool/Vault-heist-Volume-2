@@ -50,7 +50,7 @@ public:
 	{
 		for (int i = 0; i < count; i++)
 		{
-			if((edges[i].u == u && edges[i].v == v) ||(edges[i].u == v && edges[i].v == u)) edges->cost = c;
+			if((edges[i].u == u && edges[i].v == v) ||(edges[i].u == v && edges[i].v == u)) edges[i].cost = c;
 		}
 
 	}
@@ -180,7 +180,9 @@ public:
 		edges.addEdge(src, dest);
 	}
 	int getVertices() const { return vertices; }
-
+	void setCost(int u, int v, int c) { edges.addCost(u, v, c); }
+	int getCost(int u, int v) { return edges.costOf(u, v); }
+	int getDistance(int v) const { return vertexNodes[v]->distance; }
 	int getDegree(int src) const
 	{
 		Node* n = adjList[src];

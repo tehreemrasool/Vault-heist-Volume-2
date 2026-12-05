@@ -37,6 +37,12 @@ struct CityGraph
         matrix.addEdgeBI(u, v);
         edgeList.addEdge(u, v);
     }
+    void addRoad(int u, int v, int cost)
+    {
+        addStreet(u, v);
+        list.setCost(u, v, cost);
+        edgeList.addCost(u, v, cost);
+    }
 
     
         void placeNodes(FloatRect bounds, float minSpacing = 115.f)

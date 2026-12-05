@@ -112,7 +112,7 @@ void act1_level2::handleInput()
         if (e.type == Event::Closed) nextScreen = 99;
         if (e.type == Event::KeyPressed && e.key.code == Keyboard::N)
         {
-            nextScreen = 2;
+            nextScreen = 6;
             continue;
         }
 
@@ -121,7 +121,7 @@ void act1_level2::handleInput()
             if (e.type == Event::KeyPressed && e.key.code == Keyboard::R)
                 onEnter();
             else if (e.type == Event::KeyPressed && e.key.code == Keyboard::Escape)
-                nextScreen = 2;
+                nextScreen = 6;
             continue;
         }
 
@@ -129,7 +129,7 @@ void act1_level2::handleInput()
         {
             if ((e.type == Event::KeyPressed && e.key.code == Keyboard::Enter) ||
                 (e.type == Event::MouseButtonPressed && e.mouseButton.button == Mouse::Left))
-                nextScreen = 2;
+                nextScreen = 6;
             continue;
         }
         if (e.type == Event::KeyPressed && e.key.code == Keyboard::Escape) nextScreen = 2;
@@ -362,7 +362,7 @@ void act1_level2::draw()
         window.draw(dim);
         drawText("LEVEL 1.2 COMPLETE!", 640, 270, 60, GOLD, true);
         drawText("Mistakes: " + to_string(mistakes) + "     Stars: " + to_string(stars) + " / 3", 640, 345, 32, LIGHT, true);
-        drawText("Click or press ENTER to return to the map", 640, 400, 28, GREEN, true);
+        drawText("Click or press ENTER to continue to Level 2.1", 640, 400, 28, GREEN, true);
     }
     else if (failed)
     {

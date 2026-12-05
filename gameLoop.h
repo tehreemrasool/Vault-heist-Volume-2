@@ -29,7 +29,10 @@ inline void gameLoop(RenderWindow& window)
     Map map(window);
     instructionWindow instructions(window);
     LevelOne level1(window);
-    act1_level2 level2(window);
+    act1_level2 act1_level2(window);
+    act2_level1 act2_level1(window);
+    act2_level2 act2_level2(window);
+
     Screen* current = &menu;
     int currentId = 1;
     int pausedId = 0;
@@ -86,7 +89,11 @@ inline void gameLoop(RenderWindow& window)
                 else if (pendingScreen == 4)
                     current = &level1;
                 else if (pendingScreen == 5)
-                    current = &level2;
+                    current = &act1_level2;
+                else if (pendingScreen == 6)       
+                    current = &act2_level1;
+                else if (pendingScreen == 7)
+                    current = &act2_level2;
 
                 currentId = pendingScreen;
 
