@@ -1,0 +1,24 @@
+{
+  "id": "1.1",
+  "title": "Map the City",
+  "mission": "Inspect the graph and answer degree, neighbour and representation questions.",
+  "winScore": 5,
+  "vertices": [
+    { "id": 0, "label": "Vault",   "x": 150, "y": 220 },
+    { "id": 1, "label": "Market",  "x": 330, "y": 200 },
+    { "id": 2, "label": "Harbor",  "x": 540, "y": 230 },
+    { "id": 3, "label": "Old Town","x": 170, "y": 420 },
+    { "id": 4, "label": "Center",  "x": 350, "y": 400 },
+    { "id": 5, "label": "Airfield","x": 560, "y": 430 }
+  ],
+  "edges": [
+    { "from": 0, "to": 1, "weight": 1, "directed": false },
+    { "from": 1, "to": 2, "weight": 1, "directed": false },
+    { "from": 0, "to": 3, "weight": 1, "directed": false },
+    { "from": 1, "to": 4, "weight": 1, "directed": false },
+    { "from": 2, "to": 5, "weight": 1, "directed": false },
+    { "from": 3, "to": 4, "weight": 1, "directed": false },
+    { "from": 4, "to": 5, "weight": 1, "directed": false },
+    { "from": 2, "to": 4, "weight": 1, "directed": false }
+  ]
+}

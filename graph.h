@@ -2,32 +2,139 @@
 #pragma once
 #include <iostream>
 using namespace std;
+#include <climits>
+//---------------Edge List
+
+
+struct Edge
+{
+	int u, v;
+	int cost;
+
+};
+class EdgeList
+{
+	Edge* edges;
+	int count;
+	int capacity;
+public:
+	EdgeList(int maxEdges) : count(0), capacity(maxEdges) { edges = new Edge[maxEdges]; }
+	~EdgeList() { delete[] edges; }
+
+	EdgeList(const EdgeList&) = delete;
+	EdgeList& operator=(const EdgeList&) = delete;
+
+	void addEdge(int u, int v)
+	{
+		if (count < capacity)
+		{
+			edges[count].u = u;
+			edges[count].v = v;
+			count++;
+		}
+	}
+
+	int size() const { return count; }
+	Edge get(int i) const { return edges[i]; }
+	Edge getEdge(int u, int v)
+	{
+		for (int i = 0; i < count; i++)
+		{
+			if ((edges[i].u == u && edges[i].v == v) ||
+				(edges[i].u == v && edges[i].v == u)) return edges[i];
+		}
+		Edge none = { -1, -1 };
+		return none;
+	}
+	void addCost(int u, int v, int c)
+	{
+		for (int i = 0; i < count; i++)
+		{
+			if((edges[i].u == u && edges[i].v == v) ||(edges[i].u == v && edges[i].v == u)) edges->cost = c;
+		}
+
+	}
+	int costOf(int u, int v)
+	{
+		for (int i = 0; i < count; i++)
+		{
+			if ((edges[i].u == u && edges[i].v == v) ||
+				(edges[i].u == v && edges[i].v == u)) return edges[i].cost;
+		}
+		return -1;
+
+	}
+	int degree(int v) const
+	{
+		int d = 0;
+		for (int i = 0; i < count; i++)
+			if (edges[i].u == v || edges[i].v == v) d++;
+		return d;
+	}
+};
+
+//adj list
 struct Node
 {
 	int vertex;
 	Node* next;
+	int distance;
 
 	Node(int v)
 	{
 		vertex = v;
 		next = NULL;
-
+		distance = INT_MAX;
 	}
+
+	
 };
 
 class Graph
 {
 	int vertices;
 	Node** adjList;
+	Node** vertexNodes;
+	bool *visitedNodes;
+	bool* visitedNodesDFS;
+	int* stack;
+	int* discovered;
+	int *queue;
+	int top;
+	int front;
+	int rear;
+
+
+
+	// bridge
+	EdgeList edges;
+	int time;
+	int* dt;
+	int* low;
 public:
-	Graph(int v)
+	Graph(int v) : edges(v* (v - 1) / 2 + 1) 
 	{
+		front = 0;
+		rear = 0;
+		top = -1;
 		vertices = v;
+		discovered = new int[v];
+		stack = new int[v];
 		adjList = new Node * [v];
+		visitedNodes = new bool[v];
+		vertexNodes = new Node * [v];
+		visitedNodesDFS = new bool[v];
+		queue = new int[v];
 		for (int i = 0; i < v; i++)
 		{
+			discovered[i] = 0;
 			adjList[i] = NULL;
+			vertexNodes[i] = new Node(i);
+			visitedNodes[i] = false;
+			visitedNodesDFS[i] = false;
 		}
+		dt = new int[vertices];
+		low = new int[vertices];
 	}
 	~Graph()
 	{
@@ -39,15 +146,25 @@ public:
 				adjList[i] = old->next;
 				delete old;
 			}
-		}
-		delete[] adjList;
-	}
+			delete vertexNodes[i];
 
+
+		}
+		delete[] dt;
+		delete[] low;
+		delete[] visitedNodes; delete[] visitedNodesDFS;
+		delete[] stack; delete[] discovered; delete[] queue;
+		delete[] adjList;
+		delete[]vertexNodes;
+	}
+	
 	void addOneDirection(int src, int dest)
 	{
 		Node* newNode = new Node(dest);
 		newNode->next = adjList[src];
 		adjList[src] = newNode;
+
+		edges.addEdge(src, dest);
 	}
 	void addTwoDirection(int src, int dest)
 	{
@@ -58,6 +175,9 @@ public:
 		newNode = new Node(src);
 		newNode->next = adjList[dest];
 		adjList[dest] = newNode;
+
+
+		edges.addEdge(src, dest);
 	}
 	int getVertices() const { return vertices; }
 
@@ -87,60 +207,65 @@ public:
 		}
 	}
 
-	void BFS(int start)
+	void startBFS(int start)
 	{
-		bool* visited = new bool[vertices];
-
-		for (int i = 0; i < vertices; i++)
-		{
-			visited[i] = false;
-		}
-
-		int* queue = new int[vertices];
-
-		int front = 0;
-		int rear = 0;
-
-		queue[rear] = start;
-		rear++;
-
-		visited[start] = true;
-		while (front < rear)
-		{
-			int current = queue[front];
-			front++;
-
-			cout << current << " ";
-
-			Node* temp = adjList[current];
-
-			while (temp != NULL)
-			{
-				int neighbor = temp->vertex;
-
-				if (visited[neighbor] == false)
-				{
-					visited[neighbor] = true;
-
-					queue[rear] = neighbor;
-					rear++;
-				}
-
-				temp = temp->next;
-			}
-		}
-
-		cout << endl;
-
-		delete[] visited;
-		delete[] queue;
+		for (int i = 0; i < vertices; i++) { visitedNodes[i] = false; discovered[i] = 0; }
+		front = 0; rear = 0;
+		queue[0] = start;
+		discovered[start] = 1;
+	}
+	void startDFS(int start)
+	{
+		for (int i = 0; i < vertices; i++) visitedNodesDFS[i] = false;
+		top = 0;
+		stack[0] = start;
+		visitedNodesDFS[start] = true;
 	}
 
-	void DFS(int current, bool visited[])
+	bool checkBFS(int next)
+	{
+		if (front > rear || queue[front] != next) return false;   
+		front++;
+		visitedNodes[next] = true;
+		for (int i = 0; i < vertices; i++)                      
+			if (hasEdge(next, i) && !discovered[i])
+			{
+				queue[++rear] = i;
+				discovered[i] = 1;
+			}
+		return true;
+	}
+	bool bfsDone() const { return front > rear; }
+
+
+	bool hasUnvisitedNeighbor(int v) const
+	{
+		for (Node* n = adjList[v]; n; n = n->next)
+			if (!visitedNodesDFS[n->vertex]) return true;
+		return false;
+	}
+
+	bool checkDFS(int next)
+	{
+		if (visitedNodesDFS[next]) return false;
+		int t = top;
+		while (t >= 0 && !hasUnvisitedNeighbor(stack[t])) t--;     
+		if (t < 0 || !hasEdge(stack[t], next)) return false;       
+		top = t;                                                   
+		stack[++top] = next;
+		visitedNodesDFS[next] = true;
+		return true;
+	}
+	bool dfsDone() const
+	{
+		for (int i = 0; i <= top; i++) if (hasUnvisitedNeighbor(stack[i])) return false;
+		return true;
+	}
+
+
+	bool DFSCycle(int current, int parent, bool visited[])
 	{
 		visited[current] = true;
-
-		cout << current << " ";
 
 		Node* temp = adjList[current];
 
@@ -150,14 +275,23 @@ public:
 
 			if (visited[neighbor] == false)
 			{
-				DFS(neighbor, visited);
+				if (DFSCycle(neighbor, current, visited))
+				{
+					return true;
+				}
+			}
+			else if (neighbor != parent)
+			{
+				return true;
 			}
 
 			temp = temp->next;
 		}
+
+		return false;
 	}
 
-	void startDFS(int start)
+	bool detectCycle()
 	{
 		bool* visited = new bool[vertices];
 
@@ -166,17 +300,320 @@ public:
 			visited[i] = false;
 		}
 
-		cout << "DFS Traversal: ";
+		for (int i = 0; i < vertices; i++)
+		{
+			if (visited[i] == false)
+			{
+				if (DFSCycle(i, -1, visited))
+				{
+					delete[] visited;
+					return true;
+				}
+			}
+		}
 
-		DFS(start, visited);
+		delete[] visited;
+		return false;
+	}
 
-		cout << endl;
+	int getQueueFront() const { return front; }
+	int getQueueRear()  const { return rear; }
+	int getQueueAt(int i) const { return queue[i]; }
+	int getStackAt(int i) const { return stack[i]; }
+	int dfsActiveTop() const
+	{
+		int t = top;
+		while (t >= 0 && !hasUnvisitedNeighbor(stack[t])) t--;
+		return t;
+	}
+
+	int labelComponents(int comp[])
+	{
+		for (int i = 0; i < vertices; i++) comp[i] = -1;
+		int count = 0;
+		int* q = new int[vertices];
+		for (int s = 0; s < vertices; s++)
+		{
+			if (comp[s] != -1) continue;
+			int f = 0, r = 0;
+			q[r++] = s;
+			comp[s] = count;
+			while (f < r)
+			{
+				int cur = q[f++];
+				for (Node* n = adjList[cur]; n; n = n->next)
+					if (comp[n->vertex] == -1)
+					{
+						comp[n->vertex] = count;
+						q[r++] = n->vertex;
+					}
+			}
+			count++;
+		}
+		delete[] q;
+		return count;
+	}
+
+	
+	// connected component
+
+	void connectedComponents()
+	{
+		bool* visited = new bool[vertices];
+
+		for (int i = 0; i < vertices; i++)
+		{
+			visited[i] = false;
+		}
+		int count = 0;
+		for (int i = 0; i < vertices; i++)
+		{
+			if (!visited[i])
+			{
+				count++;
+			}
+		}
+	}
+
+	//-----------------DIJKSTRA ALGO
+
+
+	void startDijkstra(Node* curr, bool visited[], int n)
+	{
+		if (n >= vertices || curr == NULL)
+			return;
+
+		int u = curr->vertex;
+
+		Node* temp = adjList[u];
+
+		while (temp != NULL)
+		{
+			int v = temp->vertex;
+
+			if (!visited[v])
+			{
+				int cost = edges.costOf(u, v);
+
+				int du = curr->distance;
+				int dv = vertexNodes[v]->distance;
+
+				int d = du + cost;
+
+				if (d < dv)
+				{
+					vertexNodes[v]->distance = d;
+				}
+			}
+
+			temp = temp->next;
+		}
+		visited[u] = true;
+		Node* shortest = NULL;
+
+		for (int i = 0; i < vertices; i++)
+		{
+			if (!visited[i])
+			{
+				if (shortest == NULL ||
+					vertexNodes[i]->distance < shortest->distance)
+				{
+					shortest = vertexNodes[i];
+				}
+			}
+		}
+
+		if (shortest == NULL || shortest->distance == INT_MAX)
+			return;
+		startDijkstra(shortest, visited, n + 1);
+	}
+
+	void dijkstra(int source)
+	{
+		bool* visited = new bool[vertices];
+		for (int i = 0; i < vertices; i++)
+		{
+			visited[i] = false;
+			vertexNodes[i]->distance = INT_MAX;
+		}
+
+		vertexNodes[source]->distance = 0;
+		startDijkstra(vertexNodes[source], visited, 0);
+		
 
 		delete[] visited;
 	}
 
 
-	
+	//-----------------bellman ford algo
+
+	void bellmanFord(int source)
+	{
+		for (int i = 0; i < vertices; i++)
+		{
+			vertexNodes[i]->distance = INT_MAX;
+		}
+
+		vertexNodes[source]->distance = 0;
+		for (int i = 0; i < vertices - 1; i++)
+		{
+			for (int u = 0; u < vertices; u++)
+			{
+				Node* temp = adjList[u];
+
+				while (temp != NULL)
+				{
+					int v = temp->vertex;
+					int cost = edges.costOf(u, v);
+
+					if (vertexNodes[u]->distance != INT_MAX)
+					{
+						int d = vertexNodes[u]->distance + cost;
+
+						if (d < vertexNodes[v]->distance)
+						{
+							vertexNodes[v]->distance = d;
+						}
+					}
+
+					temp = temp->next;
+				}
+			}
+		}
+	}
+	//---------------BRIDGE
+	Edge DFSbridge(int u, bool visited[], int parent)
+	{
+		visited[u] = true;
+		dt[u] = low[u] = ++time;
+
+		Node* temp = adjList[u];
+
+		while (temp != NULL)
+		{
+			int v = temp->vertex;
+
+			if (!visited[v])
+			{
+				Edge result = DFSbridge(v, visited, u);
+				if (result.u != -1)
+					return result;
+
+				low[u] = min(low[u], low[v]);
+				if (low[v] > dt[u])
+				{
+					return edges.getEdge(u, v);
+				}
+			}
+			else if (v != parent)
+			{
+				low[u] = min(low[u], dt[v]);
+			}
+
+			temp = temp->next;
+		}
+
+		return { -1, -1 };
+	}
+
+	Edge findBridge()
+	{
+		time = 0;
+		bool* visited = new bool[vertices];
+
+		for (int i = 0; i < vertices; i++)
+		{
+			dt[i] = 0;
+			low[i] = 0;
+			visited[i] = false;
+		}
+
+		Edge result = { -1, -1 };
+
+		for (int i = 0; i < vertices; i++)
+		{
+			if (!visited[i])
+			{
+				result = DFSbridge(i, visited, -1);
+
+				if (result.u != -1)
+					break;
+			}
+		}
+
+		delete[] visited;
+		return result;
+	}
+
+	// ----articulation point
+
+	int DFSarticulation(int u, bool visited[], int parent)
+	{
+		visited[u] = true;
+		dt[u] = low[u] = ++time;
+
+		int children = 0;
+
+		Node* temp = adjList[u];
+
+		while (temp != NULL)
+		{
+			int v = temp->vertex;
+
+			if (!visited[v])
+			{
+				children++;
+
+				int result = DFSarticulation(v, visited, u);
+
+				if (result != -1)
+					return result;
+
+				low[u] = min(low[u], low[v]);
+				if (parent != -1 && low[v] >= dt[u])
+					return u;
+			}
+			else if (v != parent)
+			{
+				low[u] = min(low[u], dt[v]);
+			}
+
+			temp = temp->next;
+		}
+		if (parent == -1 && children > 1)
+			return u;
+
+		return -1;
+	}
+
+	int findArticulationPoint()
+	{
+		time = 0;
+		bool* visited = new bool[vertices];
+
+		for (int i = 0; i < vertices; i++)
+		{
+			dt[i] = 0;
+			low[i] = 0;
+			visited[i] = false;
+		}
+
+		int result = -1;
+
+		for (int i = 0; i < vertices; i++)
+		{
+			if (!visited[i])
+			{
+				result = DFSarticulation(i, visited, -1);
+
+				if (result != -1)
+					break;
+			}
+		}
+
+		delete[] visited;
+		return result;
+	}
 };
 
 inline bool checkDegree(const Graph &g, int src, int deg)
@@ -252,45 +689,4 @@ public:
 	bool hasEdge(int u, int v) const { return arr[u][v] != 0; }
 };
 
-
-//---------------Edge List
-
-
-struct Edge
-{
-	int u, v;
-};
-class EdgeList
-{
-	Edge* edges;
-	int count;
-	int capacity;
-public:
-	EdgeList(int maxEdges) : count(0), capacity(maxEdges) { edges = new Edge[maxEdges]; }
-	~EdgeList() { delete[] edges; }
-
-	EdgeList(const EdgeList&) = delete;
-	EdgeList& operator=(const EdgeList&) = delete;
-
-	void addEdge(int u, int v)
-	{
-		if (count < capacity)
-		{
-			edges[count].u = u;
-			edges[count].v = v;
-			count++;
-		}
-	}
-
-	int size() const { return count; }
-	Edge get(int i) const { return edges[i]; }
-
-	int degree(int v) const
-	{
-		int d = 0;
-		for (int i = 0; i < count; i++)
-			if (edges[i].u == v || edges[i].v == v) d++;
-		return d;
-	}
-};
 
