@@ -38,35 +38,7 @@ struct CityGraph
         edgeList.addEdge(u, v);
     }
 
-    void generateGroups(int groups, int extraPerGroup, FloatRect bounds, float minSpacing = 100.f)
-    {
-        placeNodes(bounds, minSpacing);
-
-        int* order = new int[V];
-        for (int i = 0; i < V; i++) order[i] = i;
-        for (int i = V - 1; i > 0; i--)
-        {
-            int j = rand() % (i + 1);
-            int t = order[i]; order[i] = order[j]; order[j] = t;
-        }
-
-        for (int g = 0; g < groups; g++)
-        {
-            int members[32];
-            int m = 0;
-            for (int i = g; i < V; i += groups) members[m++] = order[i];
-            for (int k = 1; k < m; k++)
-                addStreet(members[k], members[rand() % k]);
-            for (int e = 0; e < extraPerGroup; e++)
-                for (int tries = 0; tries < 20; tries++)
-                {
-                    int a = members[rand() % m], b = members[rand() % m];
-                    if (a != b && !list.hasEdge(a, b)) { addStreet(a, b); break; }
-                }
-        }
-        delete[] order;
-
-    }
+    
         void placeNodes(FloatRect bounds, float minSpacing = 115.f)
         {
             for (int i = 0; i < V; i++)
@@ -101,45 +73,7 @@ struct CityGraph
             }
         }
 
-        void generateRandom(int targetEdges, FloatRect bounds, float minSpacing = 115.f)
-        {
-            placeNodes(bounds, minSpacing);
-
-            int* order = new int[V];
-            for (int i = 0; i < V; i++) order[i] = i;
-            for (int i = V - 1; i > 0; i--)
-            {
-                int j = rand() % (i + 1);
-                int tmp = order[i];
-                order[i] = order[j];
-                order[j] = tmp;
-            }
-
-            int edgesAdded = 0;
-            for (int i = 1; i < V; i++)
-            {
-                int parent = order[rand() % i];
-                addStreet(order[i], parent);
-                edgesAdded++;
-            }
-            delete[] order;
-
-            int maxPossible = V * (V - 1) / 2;
-            if (targetEdges > maxPossible) targetEdges = maxPossible;
-
-            int safety = 0;
-            while (edgesAdded < targetEdges && safety < 500)
-            {
-                int u = rand() % V;
-                int v = rand() % V;
-                if (u != v && !list.hasEdge(u, v))
-                {
-                    addStreet(u, v);
-                    edgesAdded++;
-                }
-                safety++;
-            }
-        }
+        
     int getClickedNode(Vector2f click, float radius = 28.f) const
     {
         for (int i = 0; i < V; i++)

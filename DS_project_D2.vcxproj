@@ -157,6 +157,7 @@ sfml-audio.lib</AdditionalDependencies>
     <ClCompile Include="instructions.cpp" />
     <ClCompile Include="level1.cpp" />
     <ClCompile Include="level2.cpp" />
+    <ClCompile Include="levelLoader.h" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="map.cpp" />
     <ClCompile Include="screenA.cpp" />

@@ -1,0 +1,37 @@
+{
+  "id": "1.2",
+  "title": "Scout the Districts",
+  "winScore": 3,
+  "vertices": [
+    { "id": 0, "x": 130, "y": 210 },
+    { "id": 1, "x": 300, "y": 195 },
+    { "id": 2, "x": 480, "y": 215 },
+    { "id": 3, "x": 150, "y": 400 },
+    { "id": 4, "x": 310, "y": 340 },
+    { "id": 5, "x": 470, "y": 420 },
+    { "id": 6, "x": 590, "y": 320 }
+  ],
+  "questions": [
+    { "type": "bfs", "start": 0, "edges": [
+      {"from":0,"to":1},{"from":0,"to":3},{"from":1,"to":2},{"from":1,"to":4},
+      {"from":3,"to":4},{"from":2,"to":6},{"from":4,"to":5},{"from":5,"to":6} ] },
+
+    { "type": "dfs", "start": 2, "edges": [
+      {"from":0,"to":1},{"from":1,"to":2},{"from":2,"to":6},{"from":6,"to":5},
+      {"from":5,"to":4},{"from":4,"to":3},{"from":3,"to":0},{"from":1,"to":4} ] },
+
+    { "type": "components",
+      "vertices": [
+        { "id": 0, "x": 120, "y": 260 },
+        { "id": 1, "x": 270, "y": 200 },
+        { "id": 2, "x": 200, "y": 410 },
+        { "id": 3, "x": 440, "y": 215 },
+        { "id": 4, "x": 590, "y": 260 },
+        { "id": 5, "x": 450, "y": 410 },
+        { "id": 6, "x": 590, "y": 420 }
+      ],
+      "edges": [
+        {"from":0,"to":1},{"from":1,"to":2},{"from":0,"to":2},
+        {"from":3,"to":4},{"from":4,"to":6},{"from":3,"to":5} ] }
+  ]
+}

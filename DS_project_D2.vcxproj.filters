@@ -42,6 +42,9 @@
     <ClCompile Include="level2.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="levelLoader.h">
+      <Filter>Header Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="screenA.h">

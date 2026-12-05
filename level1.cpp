@@ -1,12 +1,21 @@
 #include "levels.h"
+#include "levelLoader.h"
 #include "helpers.h"
 
 LevelOne::LevelOne(RenderWindow& win)
-    : Screen(win), city(nullptr), nextScreen(4),
-    currentRep(0), questionType(0), targetNode(0), score(0), questionCount(0)
+    : Screen(win), city(nullptr), nextScreen(4), currentRep(0), questionType(0),
+    targetNode(0), score(0), questionCount(0), heat(0), heatCapacity(5)
 {
     srand((unsigned)time(nullptr));
     font.loadFromFile("assets/fonts/BarlowCondensed-Regular.ttf");
+
+    if (        backgroundTexture.loadFromFile("assets/pictures/act1level1.jfif"))
+    {
+        hasBackground = true;
+        background.setTexture(backgroundTexture);
+        background.setScale(1280.0f / backgroundTexture.getSize().x, 720.0f / backgroundTexture.getSize().y);
+    }
+
     resetGraph();
 }
 
@@ -18,8 +27,14 @@ LevelOne::~LevelOne()
 void LevelOne::resetGraph()
 {
     delete city;
-    city = new CityGraph(V, E);
-    city->generateRandom(E, FloatRect(110.f, 175.f, 510.f, 290.f), 115.f);
+    city = loadCityGraph("assets/levels/level1.json", winScore);
+
+    if (city && city->V != V)
+    {
+        cout << "level1.json must have exactly " << V << " vertices" << endl;
+        delete city;
+        city = nullptr;
+    }
 }
 
 void LevelOne::onEnter()
@@ -27,7 +42,12 @@ void LevelOne::onEnter()
     isActive = true;
     nextScreen = 4;
     score = 0;
+    heat = 0;
+    heatCapacity = 5;
+    won = false;
+    failed = false;
     questionCount = 0;
+    currentRep = rand() % 3;
     feedback = "";
     resetGraph();
     nextQuestion();
@@ -35,8 +55,9 @@ void LevelOne::onEnter()
 
 void LevelOne::nextQuestion()
 {
-    currentRep = rand() % 3;
     questionType = questionCount % 3;
+    if (questionType == 0)
+        currentRep = rand() % 3;
     targetNode = rand() % V;
     degreeInput = "";
     for (int i = 0; i < V; i++) pickedNodes[i] = false;
@@ -74,7 +95,13 @@ void LevelOne::checkAnswer()
     }
     else
     {
-        feedback = "Incorrect - check the graph/representation and try again.";
+        heat++;
+        if (heat >= heatCapacity)
+        {
+            heat = heatCapacity;
+            failed = true;
+        }
+        feedback = "Incorrect - check the graph/representation and try again. (+1 Heat)";
         feedbackColor = Color(255, 110, 110);
     }
 }
@@ -88,6 +115,15 @@ void LevelOne::handleInput()
         if (e.type == Event::KeyPressed && e.key.code == Keyboard::N)
         {
             nextScreen = 5;
+            continue;
+        }
+
+        if (failed)
+        {
+            if (e.type == Event::KeyPressed && e.key.code == Keyboard::R)
+                onEnter();
+            else if (e.type == Event::KeyPressed && e.key.code == Keyboard::Escape)
+                nextScreen = 2;
             continue;
         }
 
@@ -138,7 +174,13 @@ void LevelOne::handleInput()
                         }
                         else
                         {
-                            feedback = "Wrong representation - try again!";
+                            heat++;
+                            if (heat >= heatCapacity)
+                            {
+                                heat = heatCapacity;
+                                failed = true;
+                            }
+                            feedback = "Wrong representation - try again! (+1 Heat)";
                             feedbackColor = Color(255, 110, 110);
                         }
                     }
@@ -216,13 +258,13 @@ void LevelOne::drawQuestionPanel()
 {
     RectangleShape qBox(Vector2f(1170, 155));
     qBox.setPosition(60, 535);
-    qBox.setFillColor(Color(12, 22, 28));
+    qBox.setFillColor(Color(12, 22, 28, 120));
     qBox.setOutlineThickness(2);
     qBox.setOutlineColor(GOLD);
     window.draw(qBox);
 
     if (!feedback.empty())
-        drawText(feedback, 860, 550, 22, feedbackColor);
+        drawText(feedback, 780, 550, 22, feedbackColor);
 
     if (questionType == 0)
     {
@@ -275,19 +317,19 @@ void LevelOne::drawQuestionPanel()
 void LevelOne::draw()
 {
     window.clear(Color(8, 16, 22));
+    if (hasBackground)
+    {
+        window.draw(background);
+        RectangleShape tint(Vector2f(1280, 720));
+        tint.setFillColor(Color(8, 16, 22, 165));
+        window.draw(tint);
+    }
 
     drawText("LEVEL 1.1  -  MAP THE CITY", 60, 25, 40, LIGHT);
-    if (won)
-    {
-        RectangleShape dim(Vector2f(1280, 720));
-        dim.setFillColor(Color(0, 0, 0, 200));
-        window.draw(dim);
-        drawText("LEVEL 1.1 COMPLETE!", 640, 290, 60, GOLD, true);
-        drawText("Click or press ENTER to continue to Level 1.2", 640, 370, 28, GREEN, true);
-    }
+
     RectangleShape panel(Vector2f(520, 385));
     panel.setPosition(710, 125);
-    panel.setFillColor(Color(12, 22, 28));
+    panel.setFillColor(Color(12, 22, 28, 120));
     panel.setOutlineThickness(2);
     panel.setOutlineColor(Color(68, 123, 106));
     window.draw(panel);
@@ -308,5 +350,24 @@ void LevelOne::draw()
     else drawEdgeList();
 
     drawQuestionPanel();
-    drawText("Score: " + to_string(score) + "/" + to_string(WIN_SCORE) + "     |     ESC: Return to Map     |     N: Next level (test)", 60, 78, 22, GREEN);
+    drawText("Score: " + to_string(score) + "/" + to_string(WIN_SCORE) +
+        "     Heat: " + to_string(heat) + "/" + to_string(heatCapacity) +
+        "     |     ESC: Return to Map     |     N: Next level (test)", 60, 78, 22, GREEN);
+
+    if (won)
+    {
+        RectangleShape dim(Vector2f(1280, 720));
+        dim.setFillColor(Color(0, 0, 0, 200));
+        window.draw(dim);
+        drawText("LEVEL 1.1 COMPLETE!", 640, 290, 60, GOLD, true);
+        drawText("Click or press ENTER to continue to Level 1.2", 640, 370, 28, GREEN, true);
+    }
+    else if (failed)
+    {
+        RectangleShape dim(Vector2f(1280, 720));
+        dim.setFillColor(Color(0, 0, 0, 210));
+        window.draw(dim);
+        drawText("HEAT CAPACITY EXCEEDED!", 640, 280, 58, Color(255, 110, 110), true);
+        drawText("Alarm triggered (0 Stars). Press R to Restart or ESC for Map.", 640, 360, 28, LIGHT, true);
+    }
 }

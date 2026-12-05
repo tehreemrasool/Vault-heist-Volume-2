@@ -8,7 +8,9 @@ class LevelOne : public Screen
     static const int V = 6;
     static const int E = 8;
     static const int WIN_SCORE = 5;
+    int winScore = 5;
     bool won = false;
+    bool failed = false;
     const float RADIUS = 28.f;
 
     const Color GOLD{ 240, 185, 70 };
@@ -17,6 +19,10 @@ class LevelOne : public Screen
     const Color LIGHT{ 230, 240, 242 };
 
     CityGraph* city;
+
+    Texture backgroundTexture;
+    Sprite background;
+    bool hasBackground = false;
 
     Font font;
     int nextScreen;
@@ -30,6 +36,8 @@ class LevelOne : public Screen
     Color feedbackColor;
     int score;
     int questionCount;
+    int heat;
+    int heatCapacity;
 
     void resetGraph();
     void nextQuestion();
@@ -51,15 +59,17 @@ public:
 };
 
 
-//----------------------------level 2-----------------------
+//----------------------------act 1, level 2-----------------------
 
-class LevelTwo : public Screen
+class act1_level2 : public Screen
 {
     static const int V = 7;
     static const int MAXE = 12;
     const float RADIUS = 28.f;
-    static const int WIN_SCORE = 4;
+    int winScore = 3;           
+    int totalQuestions = 0;
     bool won = false;
+    bool failed = false;
 
     const Color GOLD{ 240, 185, 70 };
     const Color GREEN{ 135, 250, 192 };
@@ -67,22 +77,26 @@ class LevelTwo : public Screen
     const Color LIGHT{ 230, 240, 242 };
     const Color RED{ 255, 110, 110 };
 
-    enum QType { Q_BFS = 0, Q_DFS = 1, Q_COMP = 2, Q_CYCLE = 3 };
+    enum QType { Q_BFS = 0, Q_DFS = 1, Q_COMP = 2 };
 
     CityGraph* city;
+    Texture backgroundTexture;
+    Sprite background;
+    bool hasBackground = false;
+
     Font font;
     int nextScreen;
 
     int questionType, questionCount, score, mistakes;
+    int heat, heatCapacity;
     int startNode;
 
-    int order[V], orderCount;     // visit order for BFS/DFS
+    int order[V], orderCount;     
     bool visited[V];
-    bool picked[V];               // components question: current selection
-    int comp[V], compCount;       // correct labels from labelComponents
-    int solvedComp[V];            // -1 or component id the player already got right
-    int compStep;                 // 0 = A, 1 = B, 2 = C
-    bool hasCycle;
+    bool picked[V];               
+    int comp[V], compCount;       
+    int solvedComp[V];            
+    int compStep;                 
 
     string feedback;
     Color feedbackColor;
@@ -99,8 +113,8 @@ class LevelTwo : public Screen
     void drawButton(float x, float y, float w, float h, const string& label, Color outline);
 
 public:
-    LevelTwo(RenderWindow& win);
-    ~LevelTwo();
+    act1_level2(RenderWindow& win);
+    ~act1_level2();
     void draw() override;
     void handleInput() override;
     void update(float) override {}

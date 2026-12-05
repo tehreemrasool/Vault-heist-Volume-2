@@ -29,7 +29,7 @@ inline void gameLoop(RenderWindow& window)
     Map map(window);
     instructionWindow instructions(window);
     LevelOne level1(window);
-    LevelTwo level2(window);
+    act1_level2 level2(window);
     Screen* current = &menu;
     int currentId = 1;
     int pausedId = 0;
