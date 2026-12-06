@@ -35,14 +35,14 @@ void act2_level1::loadMap()
     city = nullptr;
 
     json j;
-    if (!readJsonFile("assets/levels/level3.json", j) || !j.contains("maps") || !j["maps"].is_array() || j["maps"].empty())
+    if (!readJsonFile("assets/levels/level2_1.json", j) || !j.contains("maps") || !j["maps"].is_array() || j["maps"].empty())
         return;
 
     const json& m = j["maps"][mapIndex % (int)j["maps"].size()];
     if (!m.contains("vertices") || !m.contains("edges")) return;
 
     int V = (int)m["vertices"].size();
-    if (V < 2 || V > MAXV) { cout << "level3.json: a map needs 2 to " << MAXV << " vertices" << endl; return; }
+    if (V < 2 || V > MAXV) { cout << "level2_1.json: a map needs 2 to " << MAXV << " vertices" << endl; return; }
 
     CityGraph* g = new CityGraph(V, (int)m["edges"].size());
     for (const auto& v : m["vertices"])
@@ -67,7 +67,6 @@ void act2_level1::loadMap()
     target = m.value("target", V - 1);
     if (source < 0 || source >= V || target < 0 || target >= V || source == target) { delete g; return; }
 
-    // reference answer comes from Graph::dijkstra, independent of the player's steps
     g->list.dijkstra(source);
     optimalCost = g->list.getDistance(target);
     if (optimalCost == INT_MAX) { cout << "level3.json: target is unreachable" << endl; delete g; return; }

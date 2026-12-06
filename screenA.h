@@ -70,23 +70,29 @@ public:
 
 //-------------------------------MAP SCREEN (Screen ID 2)-------------------------------------- 
 
-class Map :public Screen
+//-------------------------------MAP SCREEN (Screen ID 2)-------------------------------------- 
+//-------------------------------MAP SCREEN (Screen ID 2)-------------------------------------- 
+
+class Map : public Screen
 {
+    struct LevelNode {
+        int screenId;
+        string code;
+        string title;
+        Vector2f pos;
+        RectangleShape diamond;
+        Text label;
+    };
+
+    static const int TOTAL_LEVELS = 10;
+    LevelNode nodes[TOTAL_LEVELS];
+
     Font font;
-    Text level1_1;
-    Text level1_2;
-
-    Text level2_1;
-    Text level2_2;
-
-    Text level3_1;
-    Text level3_2;
-
-    Text level4_1;
-    Text level4_2;
-
-    Text level5_1;
-    Text level5_2;
+    ConvexShape menuBtn;
+    Text menuBtnText;
+    Text hoverTitle;
+    int hoveredIndex = -1;
+    int resumeScreen = 4;
 
     Texture backgroundTexture;
     Sprite background;
@@ -94,15 +100,12 @@ class Map :public Screen
 
 public:
     Map(RenderWindow& win);
+    void setResumeScreen(int id) { resumeScreen = (id >= 4) ? id : 4; }
     void draw() override;
     void handleInput() override;
     void update(float time) override;
     int getNextScreen() const override { return nextScreen; }
     void onEnter() override;
-
-    
-
-
 };
 
 

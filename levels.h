@@ -57,6 +57,7 @@ public:
     void update(float time) override {}
     int getNextScreen() const override { return nextScreen; }
     void onEnter() override;
+    void onResume() override { isActive = true; nextScreen = 4; }
 };
 
 
@@ -123,10 +124,10 @@ public:
     void update(float) override {}
     int getNextScreen() const override { return nextScreen; }
     void onEnter() override;
+    void onResume() override { isActive = true; nextScreen = 5; }
 };
 
 //--------------------Act2 level 1-----------------------------
-// step-by-step Dijkstra state (no drawing code in here)
 class DijkstraSteps
 {
 public:
@@ -152,7 +153,6 @@ public:
     int parentOf(int v) const { return parent[v]; }
     bool isSettled(int v) const { return settled[v]; }
 
-    // smallest tentative distance among unsettled vertices (INT_MAX = nothing reachable left)
     int minUnsettled() const
     {
         int best = INT_MAX;
@@ -162,12 +162,8 @@ public:
     }
 
     bool finished() const { return minUnsettled() == INT_MAX; }
-
-    // ties are allowed: any vertex holding the minimum is a correct choice
     bool canSettle(int u) const { return !settled[u] && dist[u] != INT_MAX && dist[u] == minUnsettled(); }
-
     void settle(int u) { settled[u] = true; }
-
     bool needsRelax(int u, int v) const { return !settled[v] && g->hasEdge(u, v); }
 
     int relaxedValue(int u, int v) const
@@ -181,8 +177,6 @@ public:
         int value = relaxedValue(u, v);
         if (value < dist[v]) { dist[v] = value; parent[v] = u; }
     }
-
-    // writes source -> target into path[], returns its length (0 if unreachable)
     int buildPath(int target, int path[]) const
     {
         if (dist[target] == INT_MAX) return 0;
@@ -209,9 +203,9 @@ class act2_level1 : public Screen
     const Color LIGHT{ 230, 240, 242 };
     const Color RED{ 255, 110, 110 };
 
-    static const int P_PICK = 0;      // choose the next district to settle
-    static const int P_UPDATE = 1;    // type new neighbour distances
-    static const int P_PATH = 2;      // click the shortest route
+    static const int P_PICK = 0;      
+    static const int P_UPDATE = 1;    
+    static const int P_PATH = 2;      
 
     CityGraph* city;
     DijkstraSteps steps;
@@ -275,6 +269,7 @@ public:
     void handleInput() override;
     void update(float) override {}
     int getNextScreen() const override { return nextScreen; }
+    void onResume() override { isActive = true; nextScreen = 6; }
     void onEnter() override;
 };
 
@@ -290,12 +285,12 @@ private:
     int n = 0;
     int dist[MAXV];
     int parent[MAXV];
-    int pass = 1;       // 1 .. V-1 relax, V = extra check pass
-    int index = 0;      // next road in the edge list
-    int last = -1;      // road examined most recently
+    int pass = 1;       
+    int index = 0;      
+    int last = -1;      
     int lastPass = 1;
-    int offered = 0;    // d[u] + w of that road
-    int before = 0;     // d[v] before that road
+    int offered = 0;    
+    int before = 0;    
     bool changed = false;
     bool done = false;
 
@@ -323,8 +318,6 @@ public:
     int oldValue() const { return before; }
     bool lastImproved() const { return changed; }
     bool finished() const { return done; }
-
-    // examine one road
     void step()
     {
         if (done) return;
@@ -335,7 +328,6 @@ public:
         offered = dist[e.u] == INT_MAX ? INT_MAX : dist[e.u] + g->getCost(e.u, e.v);
         changed = offered < dist[e.v];
 
-        // the check pass only looks, it does not change the distances
         if (changed && pass < n) { dist[e.v] = offered; parent[e.v] = e.u; }
 
         index++;
@@ -346,8 +338,6 @@ public:
             else pass++;
         }
     }
-
-    // reference negative cycle (in travel order), returns its length or 0
     int findCycle(int cycle[]) const
     {
         for (int i = 0; i < roads->size(); i++)
@@ -360,7 +350,7 @@ public:
             p[e.v] = e.u;
 
             int x = e.v;
-            for (int k = 0; k < n && x != -1; k++) x = p[x];   // walk back into the cycle
+            for (int k = 0; k < n && x != -1; k++) x = p[x];   
             if (x == -1) continue;
 
             int len = 0, y = x;
@@ -377,7 +367,7 @@ public:
     }
 };
 
-//----------------------------act 2, level 2 (Bellman-Ford)-----------------------
+//----------------------------act 2, level 2 -----------------------
 class act2_level2 : public Screen
 {
     static const int MAXV = BellmanSteps::MAXV;
@@ -431,6 +421,161 @@ class act2_level2 : public Screen
     int cycleCost(const int nodes[], int len) const;
     string valueText(int d) const;
     string cycleText(const int nodes[], int len) const;
+    void drawText(const string& s, float x, float y, int size, Color color, bool centered = false);
+    void drawButton(float x, float y, float w, float h, const string& label, Color outline);
+    void drawRoads();
+    void drawNodes();
+    void drawSidePanel();
+    void drawBottomPanel();
+    void drawResult();
+    void onResume() override { isActive = true; nextScreen = 7; }
+
+
+public:
+    act2_level2(RenderWindow& win);
+    ~act2_level2();
+    void draw() override;
+    void handleInput() override;
+    void update(float time) override;
+    int getNextScreen() const override { return nextScreen; }
+    void onEnter() override;
+};
+
+
+//------------act 5 level1 
+class act5_level1 : public Screen
+{
+    static const int V = 7;
+    static const int MISTAKE_LIMIT = 3;
+    static const int Q_BRIDGE = 0;
+    static const int Q_ARTICULATION = 1;
+    const float RADIUS = 28.f;
+
+    const Color GOLD{ 240, 185, 70 };
+    const Color GREEN{ 135, 250, 192 };
+    const Color GREY{ 90, 100, 108 };
+    const Color BLUE{ 70, 140, 220 };
+    const Color LIGHT{ 230, 240, 242 };
+    const Color RED{ 255, 110, 110 };
+
+    CityGraph* city;
+    Texture backgroundTexture;
+    Sprite background;
+    bool hasBackground = false;
+    Font font;
+    int nextScreen;
+
+    int questionType = Q_BRIDGE;
+    int questionCount = 0;
+    int totalQuestions = 0;
+    int startNode = 0;
+    int winScore = 2;
+    int score = 0;
+    int mistakes = 0;
+    bool answered = false;
+    bool won = false;
+    bool failed = false;
+
+    int baseParts = 1;        
+    int refA = -1, refB = -1;  
+    int remA = -1, remB = -1;  
+    int comp[V];               
+    int partsAfter = 0;
+    string bridgeRef, articulationRef;
+
+    string feedback;
+    Color feedbackColor;
+
+    void newQuestion();
+    void say(const string& msg, Color c);
+    void mistake(const string& msg);
+    int partsWithout(int a, int b, bool wholeDistrict, int outComp[]);
+    void tryBridge(int edgeIndex);
+    void tryArticulation(int v);
+    void advance();
+    int roadAt(Vector2f p) const;
+    float distToRoad(Vector2f p, Vector2f a, Vector2f b) const;
+
+    void drawText(const string& s, float x, float y, int size, Color color, bool centered = false);
+    void drawButton(float x, float y, float w, float h, const string& label, Color outline);
+    void drawRoads();
+    void drawNodes();
+    void drawSidePanel();
+    void drawBottomPanel();
+    void drawResult();
+public:
+    act5_level1(RenderWindow& win);
+    ~act5_level1();
+    void draw() override;
+    void handleInput() override;
+    void update(float) override {}
+    int getNextScreen() const override { return nextScreen; }
+    void onEnter() override;
+    void onResume() override { isActive = true; nextScreen = 12; }
+
+};
+
+//-----------act5level 2
+
+class act5_level2 : public Screen
+{
+    static const int MAXV = 7;
+    static const int MAXE = 14;
+    static const int MISTAKE_LIMIT = 4;
+    static const int P_PATH = 0;     
+    static const int P_AMOUNT = 1;   
+    static const int P_CUT = 2;      
+    const float RADIUS = 28.f;
+
+    const Color GOLD{ 240, 185, 70 };
+    const Color GREEN{ 135, 250, 192 };
+    const Color GREY{ 90, 100, 108 };
+    const Color BLUE{ 70, 140, 220 };
+    const Color LIGHT{ 230, 240, 242 };
+    const Color RED{ 255, 110, 110 };
+
+    FlowNetwork* net;
+    int V = 0;
+    int roadCount = 0;
+    int roadU[MAXE], roadV[MAXE];
+    Vector2f position[MAXV];
+
+    Texture backgroundTexture;
+    Sprite background;
+    bool hasBackground = false;
+    Font font;
+    int nextScreen;
+
+    int mapIndex = 0;
+    int source = 0, sink = 0;
+    int maxFlow = 0;           
+    int phase = P_PATH;
+    int path[MAXV];
+    int pathLen = 0;
+    int bottle = 0;            
+    string input;
+    bool picked[MAXV];         
+    int roundNumber = 0;
+    int mistakes = 0;
+    bool assisted = false;
+    bool won = false;
+    bool failed = false;
+
+    string feedback;
+    Color feedbackColor;
+
+    void loadMap();
+    void restart();
+    void say(const string& msg, Color c);
+    void mistake(const string& msg);
+    void startPath();
+    void clickNode(int v);
+    void finishPath();
+    void submitAmount();
+    void submitCut();
+    void doStep();
+    void doRun();
+    string pathText() const;
 
     void drawText(const string& s, float x, float y, int size, Color color, bool centered = false);
     void drawButton(float x, float y, float w, float h, const string& label, Color outline);
@@ -441,11 +586,13 @@ class act2_level2 : public Screen
     void drawResult();
 
 public:
-    act2_level2(RenderWindow& win);
-    ~act2_level2();
+    act5_level2(RenderWindow& win);
+    ~act5_level2();
     void draw() override;
     void handleInput() override;
-    void update(float time) override;
+    void update(float) override {}
     int getNextScreen() const override { return nextScreen; }
     void onEnter() override;
+    void onResume() override { isActive = true; nextScreen = 13; }
+
 };

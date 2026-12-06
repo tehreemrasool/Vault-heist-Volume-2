@@ -1,0 +1,58 @@
+{
+  "id": "5.1",
+  "title": "Find the Weak Point",
+  "mission": "Find the bridge and the articulation point.",
+  "winScore": 2,
+  "questions": [
+    {
+      "id": "bridge",
+      "type": "bridge",
+      "title": "Find the bridge",
+      "start": 0,
+      "vertices": [
+        { "id": 0, "x": 120, "y": 260 },
+        { "id": 1, "x": 120, "y": 440 },
+        { "id": 2, "x": 290, "y": 350 },
+        { "id": 3, "x": 450, "y": 350 },
+        { "id": 4, "x": 545, "y": 235 },
+        { "id": 5, "x": 645, "y": 350 },
+        { "id": 6, "x": 545, "y": 465 }
+      ],
+      "edges": [
+        { "from": 0, "to": 1 },
+        { "from": 1, "to": 2 },
+        { "from": 2, "to": 0 },
+        { "from": 2, "to": 3 },
+        { "from": 3, "to": 4 },
+        { "from": 4, "to": 5 },
+        { "from": 5, "to": 6 },
+        { "from": 6, "to": 3 }
+      ]
+    },
+    {
+      "id": "articulation",
+      "type": "articulation",
+      "title": "Find the articulation point",
+      "start": 0,
+      "vertices": [
+        { "id": 0, "x": 130, "y": 350 },
+        { "id": 1, "x": 260, "y": 230 },
+        { "id": 2, "x": 260, "y": 470 },
+        { "id": 3, "x": 390, "y": 350 },
+        { "id": 4, "x": 520, "y": 230 },
+        { "id": 5, "x": 520, "y": 470 },
+        { "id": 6, "x": 650, "y": 350 }
+      ],
+      "edges": [
+        { "from": 0, "to": 1 },
+        { "from": 1, "to": 3 },
+        { "from": 3, "to": 2 },
+        { "from": 2, "to": 0 },
+        { "from": 3, "to": 4 },
+        { "from": 4, "to": 6 },
+        { "from": 6, "to": 5 },
+        { "from": 5, "to": 3 }
+      ]
+    }
+  ]
+}

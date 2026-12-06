@@ -37,7 +37,7 @@ void act1_level2::newQuestion()
     string type = "bfs";
 
     delete city;
-    city = loadQuestionGraph("assets/levels/level2.json", questionCount, V,
+    city = loadQuestionGraph("assets/levels/level1_2.json", questionCount, V,
         type, startNode, winScore, totalQuestions);
     questionCount++;
 

@@ -26,15 +26,13 @@ void act2_level2::onEnter()
     loadMap();
     restart();
 }
-
-// ---------------------------------------------------------------- loading
 void act2_level2::loadMap()
 {
     delete city;
     city = nullptr;
 
     json j;
-    if (!readJsonFile("assets/levels/level4.json", j) || !j.contains("maps") || !j["maps"].is_array() || j["maps"].empty())
+    if (!readJsonFile("assets/levels/level2_2.json", j) || !j.contains("maps") || !j["maps"].is_array() || j["maps"].empty())
         return;
 
     const json& m = j["maps"][mapIndex % (int)j["maps"].size()];
@@ -42,7 +40,7 @@ void act2_level2::loadMap()
 
     int V = (int)m["vertices"].size();
     int E = (int)m["edges"].size();
-    if (V < 2 || V > MAXV || E < 1 || E > MAXE) { cout << "level4.json: too many vertices or edges" << endl; return; }
+    if (V < 2 || V > MAXV || E < 1 || E > MAXE) { cout << "level2_2.json: too many vertices or edges" << endl; return; }
 
     CityGraph* g = new CityGraph(V, E);
     for (const auto& v : m["vertices"])
@@ -92,8 +90,6 @@ void act2_level2::restart()
     if (city) steps.start(city->list, city->edgeList, source);
     say("Every distance starts at INF, except the Vault.", GREEN);
 }
-
-// ---------------------------------------------------------------- logic
 void act2_level2::say(const string& msg, Color c) { feedback = msg; feedbackColor = c; }
 
 void act2_level2::mistake(const string& msg)
@@ -219,17 +215,20 @@ void act2_level2::submitCycle()
     }
     won = true;
 }
-
-// ---------------------------------------------------------------- input
 void act2_level2::handleInput()
 {
     Event e;
     while (window.pollEvent(e))
     {
         if (e.type == Event::Closed) nextScreen = 99;
-        if (e.type == Event::KeyPressed && (e.key.code == Keyboard::Escape || e.key.code == Keyboard::N))
+        if (e.type == Event::KeyPressed && (e.key.code == Keyboard::Escape))
         {
             nextScreen = 2;
+            continue;
+        }
+        if (e.type == Event::KeyPressed && (e.key.code == Keyboard::N))
+        {
+            nextScreen = 12;
             continue;
         }
         if (e.type == Event::KeyPressed && e.key.code == Keyboard::M)   
@@ -248,7 +247,7 @@ void act2_level2::handleInput()
                 (e.type == Event::MouseButtonPressed && e.mouseButton.button == Mouse::Left))
             {
                 mapIndex++;
-                nextScreen = 2;
+                nextScreen = 12;
             }
             continue;
         }
@@ -292,8 +291,6 @@ void act2_level2::handleInput()
         }
     }
 }
-
-// ---------------------------------------------------------------- drawing
 void act2_level2::drawText(const string& s, float x, float y, int size, Color color, bool centered)
 {
     Text t(s, font, size);
@@ -338,7 +335,6 @@ void act2_level2::drawRoads()
         Vector2f a = city->position[e.u], b = city->position[e.v];
         drawGraphEdge(window, a, b, th, c);
 
-        // arrow head
         Vector2f d = b - a;
         Vector2f u = d / (float)sqrt(d.x * d.x + d.y * d.y), side(-u.y, u.x);
         Vector2f tip = b - u * (RADIUS + 4.f);
@@ -349,8 +345,6 @@ void act2_level2::drawRoads()
         head.setFillColor(c == GREY ? LIGHT : c);
         window.draw(head);
     }
-
-    // weights last, so no road crosses a number
     for (int i = 0; i < city->edgeList.size(); i++)
     {
         Edge e = city->edgeList.get(i);
