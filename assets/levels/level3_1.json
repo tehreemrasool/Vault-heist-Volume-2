@@ -1,0 +1,30 @@
+{
+  "id": "3.1",
+  "title": "Build the Tunnel",
+  "algorithm": "kruskal",
+  "mission": "Process streets from cheapest to most expensive. Accept a street only if it joins two separate districts.",
+  "startVertex": 0,
+  "vertices": [
+    { "id": 0, "label": "0", "x": 130, "y": 310 },
+    { "id": 1, "label": "1", "x": 250, "y": 200 },
+    { "id": 2, "label": "2", "x": 260, "y": 410 },
+    { "id": 3, "label": "3", "x": 400, "y": 200 },
+    { "id": 4, "label": "4", "x": 420, "y": 410 },
+    { "id": 5, "label": "5", "x": 570, "y": 270 },
+    { "id": 6, "label": "6", "x": 600, "y": 430 }
+  ],
+  "edges": [
+    { "id": 0,  "from": 0, "to": 1, "weight": 4, "directed": false },
+    { "id": 1,  "from": 0, "to": 2, "weight": 3, "directed": false },
+    { "id": 2,  "from": 1, "to": 2, "weight": 1, "directed": false },
+    { "id": 3,  "from": 1, "to": 3, "weight": 2, "directed": false },
+    { "id": 4,  "from": 2, "to": 3, "weight": 4, "directed": false },
+    { "id": 5,  "from": 2, "to": 4, "weight": 2, "directed": false },
+    { "id": 6,  "from": 3, "to": 4, "weight": 3, "directed": false },
+    { "id": 7,  "from": 3, "to": 5, "weight": 5, "directed": false },
+    { "id": 8,  "from": 4, "to": 5, "weight": 3, "directed": false },
+    { "id": 9,  "from": 4, "to": 6, "weight": 6, "directed": false },
+    { "id": 10, "from": 5, "to": 6, "weight": 4, "directed": false }
+  ],
+  "expected": { "mstWeight": 15, "mstEdgeCount": 6 }
+}

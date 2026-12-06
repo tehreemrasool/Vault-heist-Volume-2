@@ -1,0 +1,54 @@
+{
+  "id": "4.1",
+  "algorithm": "kahn",
+  "maps": [
+    {
+      "title": "Schedule the Heist",
+      "mission": "Order the jobs so every job comes after the jobs it depends on.",
+      "vertices": [
+        { "id": 0, "label": "0", "x": 130, "y": 220 },
+        { "id": 1, "label": "1", "x": 130, "y": 400 },
+        { "id": 2, "label": "2", "x": 280, "y": 220 },
+        { "id": 3, "label": "3", "x": 280, "y": 400 },
+        { "id": 4, "label": "4", "x": 440, "y": 300 },
+        { "id": 5, "label": "5", "x": 440, "y": 430 },
+        { "id": 6, "label": "6", "x": 590, "y": 330 }
+      ],
+      "edges": [
+        { "from": 0, "to": 2, "weight": 1, "directed": true },
+        { "from": 1, "to": 2, "weight": 1, "directed": true },
+        { "from": 1, "to": 3, "weight": 1, "directed": true },
+        { "from": 2, "to": 4, "weight": 1, "directed": true },
+        { "from": 3, "to": 4, "weight": 1, "directed": true },
+        { "from": 3, "to": 5, "weight": 1, "directed": true },
+        { "from": 4, "to": 6, "weight": 1, "directed": true },
+        { "from": 5, "to": 6, "weight": 1, "directed": true }
+      ],
+      "expected": { "possible": true }
+    },
+    {
+      "title": "Schedule the Heist (cycle)",
+      "mission": "Order the jobs, or prove that no valid order exists.",
+      "vertices": [
+        { "id": 0, "label": "0", "x": 130, "y": 310 },
+        { "id": 1, "label": "1", "x": 270, "y": 200 },
+        { "id": 2, "label": "2", "x": 430, "y": 200 },
+        { "id": 3, "label": "3", "x": 430, "y": 330 },
+        { "id": 4, "label": "4", "x": 260, "y": 450 },
+        { "id": 5, "label": "5", "x": 590, "y": 330 },
+        { "id": 6, "label": "6", "x": 600, "y": 440 }
+      ],
+      "edges": [
+        { "from": 0, "to": 1, "weight": 1, "directed": true },
+        { "from": 1, "to": 2, "weight": 1, "directed": true },
+        { "from": 2, "to": 3, "weight": 1, "directed": true },
+        { "from": 3, "to": 1, "weight": 1, "directed": true },
+        { "from": 0, "to": 4, "weight": 1, "directed": true },
+        { "from": 3, "to": 5, "weight": 1, "directed": true },
+        { "from": 4, "to": 5, "weight": 1, "directed": true },
+        { "from": 5, "to": 6, "weight": 1, "directed": true }
+      ],
+      "expected": { "possible": false }
+    }
+  ]
+}
