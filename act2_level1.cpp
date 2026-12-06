@@ -34,42 +34,49 @@ void act2_level1::loadMap()
     delete city;
     city = nullptr;
 
-    json j;
-    if (!readJsonFile("assets/levels/level2_1.json", j) || !j.contains("maps") || !j["maps"].is_array() || j["maps"].empty())
+    JsonValue j;
+    const JsonValue* maps = nullptr;
+    if (!readJsonFile("assets/levels/level2_1.json", j) ||
+        !(maps = j.get("maps")) || maps->type != JsonValue::J_ARRAY || maps->count == 0)
         return;
 
-    const json& m = j["maps"][mapIndex % (int)j["maps"].size()];
-    if (!m.contains("vertices") || !m.contains("edges")) return;
+    const JsonValue& m = maps->items[mapIndex % maps->count];
+    const JsonValue* verts = m.get("vertices");
+    const JsonValue* edges = m.get("edges");
+    if (!verts || verts->type != JsonValue::J_ARRAY || !edges || edges->type != JsonValue::J_ARRAY)
+        return;
 
-    int V = (int)m["vertices"].size();
+    int V = verts->count;
     if (V < 2 || V > MAXV) { cout << "level2_1.json: a map needs 2 to " << MAXV << " vertices" << endl; return; }
 
-    CityGraph* g = new CityGraph(V, (int)m["edges"].size());
-    for (const auto& v : m["vertices"])
+    CityGraph* g = new CityGraph(V, edges->count);
+    for (int i = 0; i < V; i++)
     {
-        int id = v.value("id", -1);
+        const JsonValue& v = verts->items[i];
+        int id = v.valueInt("id", -1);
         if (id < 0 || id >= V) { delete g; return; }
-        g->position[id] = Vector2f(v.value("x", 0.f), v.value("y", 0.f));
+        g->position[id] = Vector2f(v.valueFloat("x", 0.f), v.valueFloat("y", 0.f));
     }
-    for (const auto& e : m["edges"])
+    for (int i = 0; i < edges->count; i++)
     {
-        int from = e.value("from", -1), to = e.value("to", -1), w = e.value("weight", -1);
+        const JsonValue& e = edges->items[i];
+        int from = e.valueInt("from", -1), to = e.valueInt("to", -1), w = e.valueInt("weight", -1);
         if (from < 0 || from >= V || to < 0 || to >= V || w < 0)
         {
-            cout << "level3.json: bad edge (Dijkstra needs weights >= 0)" << endl;
+            cout << "level2_1.json: bad edge (Dijkstra needs weights >= 0)" << endl;
             delete g;
             return;
         }
         g->addRoad(from, to, w);
     }
 
-    source = m.value("source", 0);
-    target = m.value("target", V - 1);
+    source = m.valueInt("source", 0);
+    target = m.valueInt("target", V - 1);
     if (source < 0 || source >= V || target < 0 || target >= V || source == target) { delete g; return; }
 
     g->list.dijkstra(source);
     optimalCost = g->list.getDistance(target);
-    if (optimalCost == INT_MAX) { cout << "level3.json: target is unreachable" << endl; delete g; return; }
+    if (optimalCost == INT_MAX) { cout << "level2_1.json: target is unreachable" << endl; delete g; return; }
     heatCapacity = (int)ceil(1.5 * optimalCost) + 2;
 
     city = g;
@@ -108,7 +115,6 @@ void act2_level1::pickVertex(int u)
     advanceNeighbour();
 }
 
-// select the next neighbour to update, or leave the update phase
 void act2_level1::advanceNeighbour()
 {
     input = "";

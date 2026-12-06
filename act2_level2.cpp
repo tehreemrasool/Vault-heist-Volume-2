@@ -31,31 +31,38 @@ void act2_level2::loadMap()
     delete city;
     city = nullptr;
 
-    json j;
-    if (!readJsonFile("assets/levels/level2_2.json", j) || !j.contains("maps") || !j["maps"].is_array() || j["maps"].empty())
+    JsonValue j;
+    const JsonValue* maps = nullptr;
+    if (!readJsonFile("assets/levels/level2_2.json", j) ||
+        !(maps = j.get("maps")) || maps->type != JsonValue::J_ARRAY || maps->count == 0)
         return;
 
-    const json& m = j["maps"][mapIndex % (int)j["maps"].size()];
-    if (!m.contains("vertices") || !m.contains("edges")) return;
+    const JsonValue& m = maps->items[mapIndex % maps->count];
+    const JsonValue* verts = m.get("vertices");
+    const JsonValue* edges = m.get("edges");
+    if (!verts || verts->type != JsonValue::J_ARRAY || !edges || edges->type != JsonValue::J_ARRAY)
+        return;
 
-    int V = (int)m["vertices"].size();
-    int E = (int)m["edges"].size();
+    int V = verts->count;
+    int E = edges->count;
     if (V < 2 || V > MAXV || E < 1 || E > MAXE) { cout << "level2_2.json: too many vertices or edges" << endl; return; }
 
     CityGraph* g = new CityGraph(V, E);
-    for (const auto& v : m["vertices"])
+    for (int i = 0; i < V; i++)
     {
-        int id = v.value("id", -1);
+        const JsonValue& v = verts->items[i];
+        int id = v.valueInt("id", -1);
         if (id < 0 || id >= V) { delete g; return; }
-        g->position[id] = Vector2f(v.value("x", 0.f), v.value("y", 0.f));
+        g->position[id] = Vector2f(v.valueFloat("x", 0.f), v.valueFloat("y", 0.f));
     }
-    for (const auto& e : m["edges"])
+    for (int i = 0; i < E; i++)
     {
-        int from = e.value("from", -1), to = e.value("to", -1), w = e.value("weight", 0);
+        const JsonValue& e = edges->items[i];
+        int from = e.valueInt("from", -1), to = e.valueInt("to", -1), w = e.valueInt("weight", 0);
         if (from < 0 || from >= V || to < 0 || to >= V || from == to ||
             g->list.hasEdge(from, to) || g->list.hasEdge(to, from))
         {
-            cout << "level4.json: bad or repeated road" << endl;
+            cout << "level2_2.json: bad or repeated road" << endl;
             delete g;
             return;
         }
@@ -66,7 +73,7 @@ void act2_level2::loadMap()
         g->edgeList.addCost(from, to, w);
     }
 
-    source = m.value("source", 0);
+    source = m.valueInt("source", 0);
     if (source < 0 || source >= V) { delete g; return; }
     g->list.bellmanFord(source);
     hasCycle = false;

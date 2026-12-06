@@ -31,28 +31,35 @@ void act5_level2::loadMap()
     delete net;
     net = nullptr;
 
-    json j;
-    if (!readJsonFile("assets/levels/level5_2.json", j) || !j.contains("maps") || !j["maps"].is_array() || j["maps"].empty())
+    JsonValue j;
+    const JsonValue* maps = nullptr;
+    if (!readJsonFile("assets/levels/level5_2.json", j) ||
+        !(maps = j.get("maps")) || maps->type != JsonValue::J_ARRAY || maps->count == 0)
         return;
 
-    const json& m = j["maps"][mapIndex % (int)j["maps"].size()];
-    if (!m.contains("vertices") || !m.contains("edges")) return;
+    const JsonValue& m = maps->items[mapIndex % maps->count];
+    const JsonValue* verts = m.get("vertices");
+    const JsonValue* edges = m.get("edges");
+    if (!verts || verts->type != JsonValue::J_ARRAY || !edges || edges->type != JsonValue::J_ARRAY)
+        return;
 
-    int n = (int)m["vertices"].size();
-    int e = (int)m["edges"].size();
+    int n = verts->count;
+    int e = edges->count;
     if (n < 2 || n > MAXV || e < 1 || e > MAXE) { cout << "level5_2.json: too many vertices or roads" << endl; return; }
 
     FlowNetwork* f = new FlowNetwork(n);
-    for (const auto& v : m["vertices"])
+    for (int i = 0; i < n; i++)
     {
-        int id = v.value("id", -1);
+        const JsonValue& v = verts->items[i];
+        int id = v.valueInt("id", -1);
         if (id < 0 || id >= n) { delete f; return; }
-        position[id] = Vector2f(v.value("x", 0.f), v.value("y", 0.f));
+        position[id] = Vector2f(v.valueFloat("x", 0.f), v.valueFloat("y", 0.f));
     }
     roadCount = 0;
-    for (const auto& r : m["edges"])
+    for (int i = 0; i < e; i++)
     {
-        int from = r.value("from", -1), to = r.value("to", -1), cap = r.value("capacity", 0);
+        const JsonValue& r = edges->items[i];
+        int from = r.valueInt("from", -1), to = r.valueInt("to", -1), cap = r.valueInt("capacity", 0);
         if (!f->addRoad(from, to, cap))
         {
             cout << "level5_2.json: bad road (needs capacity > 0 and no road in the opposite direction)" << endl;
@@ -64,8 +71,8 @@ void act5_level2::loadMap()
         roadCount++;
     }
 
-    source = m.value("source", 0);
-    sink = m.value("sink", n - 1);
+    source = m.valueInt("source", 0);
+    sink = m.valueInt("sink", n - 1);
     if (source < 0 || source >= n || sink < 0 || sink >= n || source == sink) { delete f; return; }
 
     maxFlow = f->referenceMaxFlow(source, sink);
