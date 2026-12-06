@@ -9,8 +9,20 @@ instructionWindow::instructionWindow(RenderWindow& window) : Screen(window), squ
 {
     font.loadFromFile("assets/fonts/BarlowCondensed-Regular.ttf");
     instructions.setFont(font);
-    instructions.setString("Press backspace to return to menu");
-
+    instructions.setString(
+        "HOW TO ESCAPE THE NETWORK\n\n"
+        "You have infiltrated the Vault, and the entire city is on high alert.\n"
+        "Navigate the escape network across five acts by solving graph challenges:\n"
+        "decode city representations, trace BFS/DFS scouts, compute shortest paths,\n"
+        "detect negative toll traps, pinpoint weak bridges, and maximize escape flow.\n\n"
+        "CONTROLS:\n"
+        "Left Click: Select districts, roads, or buttons\n"
+        "Type & Enter: Submit distance, degree, or flow values\n"
+        "Step / Run: Preview or auto-complete algorithmic steps\n"
+        "R: Restart current level    |    ESC / M: Open City Map\n\n"
+        "Watch your Heat and Mistake limits triggering the alarm ends the run.\n\n"
+        "Press BACKSPACE to return to the Main Menu"
+    );
 
 
     if (backgroundTexture.loadFromFile("assets/pictures/menu2.jfif"))

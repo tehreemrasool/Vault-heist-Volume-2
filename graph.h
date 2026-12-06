@@ -50,7 +50,7 @@ public:
 	{
 		for (int i = 0; i < count; i++)
 		{
-			if((edges[i].u == u && edges[i].v == v) ||(edges[i].u == v && edges[i].v == u)) edges->cost = c;
+			if((edges[i].u == u && edges[i].v == v) ||(edges[i].u == v && edges[i].v == u)) edges[i].cost = c;
 		}
 
 	}
@@ -180,7 +180,9 @@ public:
 		edges.addEdge(src, dest);
 	}
 	int getVertices() const { return vertices; }
-
+	void setCost(int u, int v, int c) { edges.addCost(u, v, c); }
+	int getCost(int u, int v) { return edges.costOf(u, v); }
+	int getDistance(int v) const { return vertexNodes[v]->distance; }
 	int getDegree(int src) const
 	{
 		Node* n = adjList[src];
@@ -690,3 +692,201 @@ public:
 };
 
 
+//------------------
+
+class FlowNetwork
+{
+	int V;
+	int** capacity;   
+	int** residual;   
+
+	int* parent;      
+	int* queue;       
+	bool* visited;    
+
+public:
+	FlowNetwork(int v) : V(v)
+	{
+		capacity = new int* [V];
+		residual = new int* [V];
+		for (int i = 0; i < V; i++)
+		{
+			capacity[i] = new int[V];
+			residual[i] = new int[V];
+			for (int j = 0; j < V; j++) capacity[i][j] = residual[i][j] = 0;
+		}
+		parent = new int[V];
+		queue = new int[V];
+		visited = new bool[V];
+		for (int i = 0; i < V; i++) { parent[i] = -1; queue[i] = 0; visited[i] = false; }
+	}
+
+	~FlowNetwork()
+	{
+		for (int i = 0; i < V; i++) { delete[] capacity[i]; delete[] residual[i]; }
+		delete[] capacity;
+		delete[] residual;
+		delete[] parent;
+		delete[] queue;
+		delete[] visited;
+	}
+
+	FlowNetwork(const FlowNetwork&) = delete;
+	FlowNetwork& operator=(const FlowNetwork&) = delete;
+
+	bool addRoad(int u, int v, int cap)
+	{
+		if (u < 0 || u >= V || v < 0 || v >= V || u == v || cap <= 0) return false;
+		if (capacity[v][u] > 0) return false;
+		capacity[u][v] = cap;
+		residual[u][v] = cap;
+		return true;
+	}
+	void reset()
+	{
+		for (int i = 0; i < V; i++)
+			for (int j = 0; j < V; j++) residual[i][j] = capacity[i][j];
+	}
+	int getVertices() const { return V; }
+	int getCapacity(int u, int v) const { return capacity[u][v]; }
+	int getResidual(int u, int v) const { return residual[u][v]; }
+	bool hasRoad(int u, int v) const { return capacity[u][v] > 0; }
+	int flowOn(int u, int v) const
+	{
+		if (capacity[u][v] <= 0) return 0;
+		return capacity[u][v] - residual[u][v];
+	}
+
+	bool findPath(int source, int sink, int path[], int& len)
+	{
+		for (int i = 0; i < V; i++) { visited[i] = false; parent[i] = -1; }
+		int front = 0, rear = 0;
+		queue[rear++] = source;
+		visited[source] = true;
+
+		while (front < rear && !visited[sink])
+		{
+			int u = queue[front++];
+			for (int v = 0; v < V; v++)
+			{
+				if (!visited[v] && residual[u][v] > 0)
+				{
+					visited[v] = true;
+					parent[v] = u;
+					queue[rear++] = v;
+				}
+			}
+		}
+
+		len = 0;
+		if (!visited[sink]) return false;
+
+		int tmp[64];
+		int n = 0;
+		for (int v = sink; v != -1 && n < 64; v = parent[v]) tmp[n++] = v;
+		for (int i = 0; i < n; i++) path[i] = tmp[n - 1 - i];
+		len = n;
+		return true;
+	}
+	int bottleneck(const int path[], int len) const
+	{
+		int best = INT_MAX;
+		for (int i = 0; i + 1 < len; i++)
+			if (residual[path[i]][path[i + 1]] < best) best = residual[path[i]][path[i + 1]];
+		return best;
+	}
+	bool isValidPath(const int path[], int len) const
+	{
+		if (len < 2) return false;
+		for (int i = 0; i + 1 < len; i++)
+			if (residual[path[i]][path[i + 1]] <= 0) return false;
+		return true;
+	}
+
+	bool push(const int path[], int len, int amount)
+	{
+		if (amount <= 0 || !isValidPath(path, len) || amount > bottleneck(path, len)) return false;
+		for (int i = 0; i + 1 < len; i++)
+		{
+			residual[path[i]][path[i + 1]] -= amount;
+			residual[path[i + 1]][path[i]] += amount;
+		}
+		return true;
+	}
+
+	int edmondsKarp(int source, int sink)
+	{
+		int path[64], len = 0, total = 0;
+		while (findPath(source, sink, path, len))
+		{
+			int f = bottleneck(path, len);
+			push(path, len, f);
+			total += f;
+		}
+		return total;
+	}
+	int referenceMaxFlow(int source, int sink) const
+	{
+		FlowNetwork copy(V);
+		for (int i = 0; i < V; i++)
+			for (int j = 0; j < V; j++)
+				if (capacity[i][j] > 0) copy.addRoad(i, j, capacity[i][j]);
+		return copy.edmondsKarp(source, sink);
+	}
+	int totalFlow(int source) const
+	{
+		int total = 0;
+		for (int v = 0; v < V; v++) total += flowOn(source, v) - flowOn(v, source);
+		return total;
+	}
+	bool respectsCapacity() const
+	{
+		for (int u = 0; u < V; u++)
+			for (int v = 0; v < V; v++)
+			{
+				if (capacity[u][v] <= 0) continue;
+				int f = capacity[u][v] - residual[u][v];
+				if (f < 0 || f > capacity[u][v]) return false;
+			}
+		return true;
+	}
+	bool conservesFlow(int source, int sink) const
+	{
+		for (int v = 0; v < V; v++)
+		{
+			if (v == source || v == sink) continue;
+			int in = 0, out = 0;
+			for (int u = 0; u < V; u++) { in += flowOn(u, v); out += flowOn(v, u); }
+			if (in != out) return false;
+		}
+		return true;
+	}
+	bool isMaximum(int source, int sink)
+	{
+		int path[64], len = 0;
+		return !findPath(source, sink, path, len);
+	}
+
+	void minCutSide(int source, bool side[])
+	{
+		for (int i = 0; i < V; i++) side[i] = false;
+		int front = 0, rear = 0;
+		queue[rear++] = source;
+		side[source] = true;
+		while (front < rear)
+		{
+			int u = queue[front++];
+			for (int v = 0; v < V; v++)
+				if (!side[v] && residual[u][v] > 0) { side[v] = true; queue[rear++] = v; }
+		}
+	}
+
+	int cutCapacity(const bool side[]) const
+	{
+		int total = 0;
+		for (int u = 0; u < V; u++)
+			for (int v = 0; v < V; v++)
+				if (side[u] && !side[v]) total += capacity[u][v];
+		return total;
+	}
+};

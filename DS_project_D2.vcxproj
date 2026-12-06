@@ -151,6 +151,11 @@ sfml-audio.lib</AdditionalDependencies>
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="act2_level1.cpp" />
+    <ClCompile Include="act2_level2.cpp" />
+    <ClCompile Include="act5_level1.cpp" />
+    <ClCompile Include="act5_level2.cpp" />
+    <ClCompile Include="graph.h" />
     <ClCompile Include="gameLoop.h" />
     <ClCompile Include="helpers.h" />
     <ClCompile Include="instructions.cpp" />
