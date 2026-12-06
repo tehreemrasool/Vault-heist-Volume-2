@@ -111,12 +111,12 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>C:\Users\dell\OneDrive\DSA\DS_project_D2\external\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)external\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>C:\Users\dell\OneDrive\DSA\DS_project_D2\external\lib</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(ProjectDir)external\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>sfml-graphics-d.lib;
 sfml-window-d.lib;
 sfml-system-d.lib;
@@ -135,7 +135,7 @@ sfml-audio-d.lib</AdditionalDependencies>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>C:\Users\dell\OneDrive\DSA\DS_project_D2\external\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)external\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -144,28 +144,37 @@ sfml-audio-d.lib</AdditionalDependencies>
 ;sfml-window.lib
 ;sfml-system.lib;
 sfml-audio.lib</AdditionalDependencies>
-      <AdditionalLibraryDirectories>C:\Users\dell\OneDrive\DSA\DS_project_D2\external\lib</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(ProjectDir)external\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="graph.h" />
     <ClCompile Include="gameLoop.h" />
     <ClCompile Include="helpers.h" />
     <ClCompile Include="instructions.cpp" />
     <ClCompile Include="level1.cpp" />
     <ClCompile Include="level2.cpp" />
+    <ClCompile Include="level3.cpp" />
+    <ClCompile Include="level3screens.cpp" />
+    <ClCompile Include="level4.cpp" />
+    <ClCompile Include="level4screens.cpp" />
     <ClCompile Include="levelLoader.h" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="map.cpp" />
     <ClCompile Include="screenA.cpp" />
+    <ClCompile Include="wgraph.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="cityGraph.h" />
+    <ClInclude Include="level3.h" />
+    <ClInclude Include="level3screens.h" />
+    <ClInclude Include="level4.h" />
+    <ClInclude Include="level4screens.h" />
     <ClInclude Include="levels.h" />
     <ClInclude Include="screenA.h" />
+    <ClInclude Include="wgraph.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

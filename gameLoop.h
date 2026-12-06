@@ -4,7 +4,8 @@
 #include "helpers.h"
 #include "screenA.h"
 #include "levels.h"
-
+#include "level3screens.h" 
+#include "level4screens.h"
 using namespace std;
 using namespace sf;
 #include <cmath>
@@ -29,9 +30,13 @@ inline void gameLoop(RenderWindow& window)
     Map map(window);
     instructionWindow instructions(window);
     LevelOne level1(window);
+    LevelThreeOne level3_1(window);
+    LevelThreeTwo level3_2(window);
+    LevelFourOne level4_1(window);
+    LevelFourTwo level4_2(window);
     act1_level2 level2(window);
-    Screen* current = &menu;
-    int currentId = 1;
+    Screen* current = &menu;   
+    int currentId = 0;            
     int pausedId = 0;
     bool transitioning = false;
     bool switched = false;
@@ -87,7 +92,14 @@ inline void gameLoop(RenderWindow& window)
                     current = &level1;
                 else if (pendingScreen == 5)
                     current = &level2;
-
+                else if (pendingScreen == 8)
+                    current = &level3_1;
+                else if (pendingScreen == 9)
+                    current = &level3_2;
+                else if (pendingScreen == 10)
+                    current = &level4_1;
+                else if (pendingScreen == 11)
+                    current = &level4_2;
                 currentId = pendingScreen;
 
                 if (currentId == pausedId)
