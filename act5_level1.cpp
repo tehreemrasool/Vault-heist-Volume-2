@@ -39,13 +39,14 @@ void act5_level1::mistake(const string& msg)
 }
 void act5_level1::newQuestion()
 {
-    string type = "bridge";
+    char type[32] = "bridge";
     delete city;
-    city = loadQuestionGraph("assets/levels/level5_1.json", questionCount, V, type, startNode, winScore, totalQuestions);
+    city = loadQuestionGraph("assets/levels/level5_1.json", questionCount, V,
+        type, 32, startNode, winScore, totalQuestions);
     questionCount++;
     if (!city) return;
 
-    questionType = (type == "articulation") ? Q_ARTICULATION : Q_BRIDGE;
+    questionType = (strcmp(type, "articulation") == 0) ? Q_ARTICULATION : Q_BRIDGE;
     answered = false;
     remA = remB = -1;
     partsAfter = 0;
@@ -56,13 +57,13 @@ void act5_level1::newQuestion()
     {
         Edge b = city->list.findBridge();
         refA = b.u; refB = b.v;
-        if (refA == -1) cout << "level5.json: this graph has no bridge" << endl;
+        if (refA == -1) cout << "level5_1.json: this graph has no bridge" << endl;
         say("Find the road that holds the city together.", GREEN);
     }
     else
     {
         refA = city->list.findArticulationPoint(); refB = -1;
-        if (refA == -1) cout << "level5.json: this graph has no articulation point" << endl;
+        if (refA == -1) cout << "level5_1.json: this graph has no articulation point" << endl;
         say("Find the district that holds the city together.", GREEN);
     }
 }

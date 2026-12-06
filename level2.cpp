@@ -34,16 +34,16 @@ void act1_level2::onEnter()
 
 void act1_level2::newQuestion()
 {
-    string type = "bfs";
+    char type[32] = "bfs";
 
     delete city;
     city = loadQuestionGraph("assets/levels/level1_2.json", questionCount, V,
-        type, startNode, winScore, totalQuestions);
+        type, 32, startNode, winScore, totalQuestions);
     questionCount++;
 
-    if (type == "dfs")             questionType = Q_DFS;
-    else if (type == "components") questionType = Q_COMP;
-    else                           questionType = Q_BFS;
+    if (strcmp(type, "dfs") == 0)             questionType = Q_DFS;
+    else if (strcmp(type, "components") == 0) questionType = Q_COMP;
+    else                                      questionType = Q_BFS;
 
     orderCount = 0;
     compStep = 0;
@@ -73,6 +73,7 @@ void act1_level2::mistake(const string& msg)
     feedback = msg + " (+1 Heat)";
     feedbackColor = RED;
 }
+
 void act1_level2::correct(const string& msg) { feedback = msg; feedbackColor = GREEN; }
 
 void act1_level2::submitComponent()
@@ -180,7 +181,6 @@ void act1_level2::handleInput()
     }
 }
 
-// ---------------------------------------------------------------- drawing
 void act1_level2::drawText(const string& s, float x, float y, int size, Color color, bool centered)
 {
     Text t(s, font, size);
