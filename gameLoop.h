@@ -29,7 +29,13 @@ inline void gameLoop(RenderWindow& window)
     Map map(window);
     instructionWindow instructions(window);
     LevelOne level1(window);
-    act1_level2 level2(window);
+    act1_level2 act1_level2(window);
+    act2_level1 act2_level1(window);
+    act2_level2 act2_level2(window);
+    act5_level1 act5_level1(window);
+    act5_level2 act5_level2(window);
+
+
     Screen* current = &menu;
     int currentId = 1;
     int pausedId = 0;
@@ -73,11 +79,17 @@ inline void gameLoop(RenderWindow& window)
             if (!switched && transitionTime >= transitionDuration / 2)
             {
                 current->onExit();
+                if (pendingScreen == 2 && currentId >= 4)
+                {
+                    pausedId = currentId;
+                    map.setResumeScreen(pausedId);
+                }
 
                 if (pendingScreen == 1)
                 {
                     current = &menu;
                     pausedId = 0;
+                    map.setResumeScreen(4);
                 }
                 else if (pendingScreen == 2)
                     current = &map;
@@ -86,7 +98,15 @@ inline void gameLoop(RenderWindow& window)
                 else if (pendingScreen == 4)
                     current = &level1;
                 else if (pendingScreen == 5)
-                    current = &level2;
+                    current = &act1_level2;
+                else if (pendingScreen == 6)
+                    current = &act2_level1;
+                else if (pendingScreen == 7)
+                    current = &act2_level2;
+                else if (pendingScreen == 12)
+                    current = &act5_level1;
+                else if (pendingScreen == 13)
+                    current = &act5_level2;
 
                 currentId = pendingScreen;
 
@@ -94,6 +114,11 @@ inline void gameLoop(RenderWindow& window)
                 {
                     current->onResume();
                     pausedId = 0;
+                }
+                else if (currentId != 2)
+                {
+                    pausedId = 0;
+                    current->onEnter();
                 }
                 else
                 {

@@ -1,0 +1,73 @@
+{
+  "maps": [
+    {
+      "name": "Warm-up",
+      "source": 0,
+      "sink": 5,
+      "vertices": [
+        { "id": 0, "x": 110, "y": 350 },
+        { "id": 1, "x": 270, "y": 225 },
+        { "id": 2, "x": 270, "y": 475 },
+        { "id": 3, "x": 460, "y": 225 },
+        { "id": 4, "x": 460, "y": 475 },
+        { "id": 5, "x": 640, "y": 350 }
+      ],
+      "edges": [
+        { "from": 0, "to": 1, "capacity": 5 },
+        { "from": 0, "to": 2, "capacity": 4 },
+        { "from": 1, "to": 2, "capacity": 2 },
+        { "from": 1, "to": 3, "capacity": 5 },
+        { "from": 2, "to": 3, "capacity": 2 },
+        { "from": 2, "to": 4, "capacity": 6 },
+        { "from": 3, "to": 5, "capacity": 8 },
+        { "from": 4, "to": 5, "capacity": 6 }
+      ]
+    },
+    {
+      "name": "Undo a bad choice",
+      "source": 0,
+      "sink": 5,
+      "vertices": [
+        { "id": 0, "x": 110, "y": 350 },
+        { "id": 1, "x": 270, "y": 225 },
+        { "id": 2, "x": 270, "y": 475 },
+        { "id": 3, "x": 460, "y": 225 },
+        { "id": 4, "x": 460, "y": 475 },
+        { "id": 5, "x": 640, "y": 350 }
+      ],
+      "edges": [
+        { "from": 0, "to": 1, "capacity": 4 },
+        { "from": 0, "to": 2, "capacity": 6 },
+        { "from": 1, "to": 3, "capacity": 7 },
+        { "from": 1, "to": 4, "capacity": 8 },
+        { "from": 2, "to": 3, "capacity": 4 },
+        { "from": 2, "to": 4, "capacity": 4 },
+        { "from": 3, "to": 5, "capacity": 3 },
+        { "from": 4, "to": 5, "capacity": 9 }
+      ]
+    },
+    {
+      "name": "Second thoughts",
+      "source": 0,
+      "sink": 5,
+      "vertices": [
+        { "id": 0, "x": 110, "y": 350 },
+        { "id": 1, "x": 270, "y": 225 },
+        { "id": 2, "x": 270, "y": 475 },
+        { "id": 3, "x": 460, "y": 225 },
+        { "id": 4, "x": 460, "y": 475 },
+        { "id": 5, "x": 640, "y": 350 }
+      ],
+      "edges": [
+        { "from": 0, "to": 1, "capacity": 7 },
+        { "from": 0, "to": 2, "capacity": 9 },
+        { "from": 1, "to": 2, "capacity": 8 },
+        { "from": 1, "to": 3, "capacity": 5 },
+        { "from": 1, "to": 4, "capacity": 7 },
+        { "from": 2, "to": 3, "capacity": 9 },
+        { "from": 3, "to": 5, "capacity": 9 },
+        { "from": 4, "to": 5, "capacity": 9 }
+      ]
+    }
+  ]
+}

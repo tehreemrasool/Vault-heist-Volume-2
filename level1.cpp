@@ -27,7 +27,7 @@ LevelOne::~LevelOne()
 void LevelOne::resetGraph()
 {
     delete city;
-    city = loadCityGraph("assets/levels/level1.json", winScore);
+    city = loadCityGraph("assets/levels/level1_1.json", winScore);
 
     if (city && city->V != V)
     {

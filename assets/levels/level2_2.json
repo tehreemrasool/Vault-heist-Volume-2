@@ -1,0 +1,78 @@
+{
+  "maps": [
+    {
+      "name": "reachable negative cycle",
+      "source": 0,
+      "vertices": [
+        { "id": 0, "x": 110, "y": 350 },
+        { "id": 1, "x": 260, "y": 225 },
+        { "id": 2, "x": 260, "y": 470 },
+        { "id": 3, "x": 400, "y": 350 },
+        { "id": 4, "x": 525, "y": 220 },
+        { "id": 5, "x": 525, "y": 470 },
+        { "id": 6, "x": 645, "y": 350 }
+      ],
+      "edges": [
+        { "from": 0, "to": 1, "weight": 4 },
+        { "from": 0, "to": 2, "weight": 5 },
+        { "from": 1, "to": 3, "weight": 3 },
+        { "from": 3, "to": 4, "weight": -6 },
+        { "from": 4, "to": 1, "weight": 2 },
+        { "from": 2, "to": 3, "weight": 6 },
+        { "from": 2, "to": 5, "weight": 2 },
+        { "from": 4, "to": 6, "weight": 5 },
+        { "from": 5, "to": 6, "weight": 4 }
+      ]
+    },
+    {
+      "name": "negative roads, no negative cycle",
+      "source": 0,
+      "vertices": [
+        { "id": 0, "x": 110, "y": 350 },
+        { "id": 1, "x": 260, "y": 225 },
+        { "id": 2, "x": 260, "y": 470 },
+        { "id": 3, "x": 400, "y": 350 },
+        { "id": 4, "x": 525, "y": 220 },
+        { "id": 5, "x": 525, "y": 470 },
+        { "id": 6, "x": 645, "y": 350 }
+      ],
+      "edges": [
+        { "from": 0, "to": 1, "weight": 6 },
+        { "from": 0, "to": 2, "weight": 4 },
+        { "from": 2, "to": 1, "weight": -3 },
+        { "from": 1, "to": 3, "weight": 5 },
+        { "from": 2, "to": 3, "weight": 7 },
+        { "from": 1, "to": 4, "weight": 4 },
+        { "from": 4, "to": 3, "weight": -2 },
+        { "from": 3, "to": 5, "weight": 3 },
+        { "from": 5, "to": 2, "weight": 2 },
+        { "from": 4, "to": 6, "weight": 7 },
+        { "from": 5, "to": 6, "weight": -1 }
+      ]
+    },
+    {
+      "name": "unreachable negative cycle",
+      "source": 0,
+      "vertices": [
+        { "id": 0, "x": 110, "y": 350 },
+        { "id": 1, "x": 260, "y": 225 },
+        { "id": 2, "x": 260, "y": 470 },
+        { "id": 3, "x": 400, "y": 350 },
+        { "id": 4, "x": 525, "y": 220 },
+        { "id": 5, "x": 645, "y": 350 },
+        { "id": 6, "x": 525, "y": 470 }
+      ],
+      "edges": [
+        { "from": 0, "to": 1, "weight": 2 },
+        { "from": 0, "to": 2, "weight": 5 },
+        { "from": 1, "to": 2, "weight": -4 },
+        { "from": 2, "to": 3, "weight": 3 },
+        { "from": 1, "to": 3, "weight": 2 },
+        { "from": 4, "to": 3, "weight": 1 },
+        { "from": 4, "to": 5, "weight": 1 },
+        { "from": 5, "to": 6, "weight": -5 },
+        { "from": 6, "to": 4, "weight": 2 }
+      ]
+    }
+  ]
+}
