@@ -1,9 +1,8 @@
 #include "level3.h"
 
-// ---------- Hand-written binary min-heap (private to this file; replaces std::priority_queue) ----------
 namespace
 {
-    struct HeapItem { int key; int id; int extra; };   // key = weight, id = edge id, extra = vertex it would add
+    struct HeapItem { int key; int id; int extra; };   
 
     class MinHeap
     {
@@ -60,7 +59,6 @@ namespace
     }
 }
 
-// ======================= Kruskal =======================
 KruskalRun::KruskalRun() : steps(nullptr), stepCount(0), sorted(nullptr), sortedCount(0),
 mst(nullptr), mstCount(0), total(0), isSpanning(false) {
 }
@@ -80,7 +78,7 @@ bool KruskalRun::before(const WGraph& g, int a, int b)
     return wa < wb || (wa == wb && a < b);
 }
 
-void KruskalRun::mergeSort(const WGraph& g)   // bottom-up merge sort, O(E log E)
+void KruskalRun::mergeSort(const WGraph& g)   
 {
     int n = sortedCount;
     int* tmp = new int[n > 0 ? n : 1];
@@ -135,7 +133,6 @@ void KruskalRun::run(const WGraph& g)
     isSpanning = (V > 0 && uf.components() == 1);
 }
 
-// ======================= Prim =======================
 PrimRun::PrimRun() : steps(nullptr), stepCount(0), mst(nullptr), mstCount(0), total(0), reached(0), isSpanning(false) {}
 
 PrimRun::~PrimRun() { clear(); }

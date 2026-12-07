@@ -235,7 +235,7 @@ void act2_level2::handleInput()
         }
         if (e.type == Event::KeyPressed && (e.key.code == Keyboard::N))
         {
-            nextScreen = 12;
+            nextScreen = 8;
             continue;
         }
         if (e.type == Event::KeyPressed && e.key.code == Keyboard::M)   
@@ -254,7 +254,7 @@ void act2_level2::handleInput()
                 (e.type == Event::MouseButtonPressed && e.mouseButton.button == Mouse::Left))
             {
                 mapIndex++;
-                nextScreen = 12;
+                nextScreen =8;
             }
             continue;
         }

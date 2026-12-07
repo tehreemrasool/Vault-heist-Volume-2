@@ -129,3 +129,48 @@ public:
     void onEnter() override;
     void handleInput() override;
 };
+//-----leaderboard
+
+
+
+
+
+struct LeaderboardEntry
+{
+    string name;
+    int stars;
+    int score;
+};
+
+class LeaderboardScreen : public Screen
+{
+private:
+    static const int MAX_ENTRIES = 8;
+
+    Font font;
+    Texture bgTex;
+    Sprite bg;
+    bool hasBg = false;
+
+    LeaderboardEntry entries[MAX_ENTRIES];
+    int entryCount = 0;
+
+    int nextScreen = 14;
+    const FloatRect backBtn{ 515.f, 625.f, 250.f, 48.f };
+
+    void loadScores();
+    void saveScores();
+    void sortScores();
+    void drawText(const string& s, float x, float y, int size, Color color, bool centered = false);
+
+public:
+    LeaderboardScreen(RenderWindow& win);
+
+    void recordRun(const string& playerName, int totalStars, int totalScore);
+
+    void onEnter() override;
+    void handleInput() override;
+    void update(float dt) override {}
+    void draw() override;
+    int getNextScreen() const override { return nextScreen; }
+};

@@ -159,6 +159,7 @@ sfml-audio.lib</AdditionalDependencies>
     <ClCompile Include="gameLoop.h" />
     <ClCompile Include="helpers.h" />
     <ClCompile Include="instructions.cpp" />
+    <ClCompile Include="leaderboard.cpp" />
     <ClCompile Include="level1.cpp" />
     <ClCompile Include="level2.cpp" />
     <ClCompile Include="level3.cpp" />
@@ -169,6 +170,7 @@ sfml-audio.lib</AdditionalDependencies>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="map.cpp" />
     <ClCompile Include="screenA.cpp" />
+    <ClCompile Include="testMain.cpp" />
     <ClCompile Include="wgraph.cpp" />
   </ItemGroup>
   <ItemGroup>

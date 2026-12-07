@@ -57,6 +57,27 @@
     <ClCompile Include="act5_level2.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="level3.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="level3screens.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="level4.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="level4screens.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="wgraph.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="testMain.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="leaderboard.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="screenA.h">
@@ -66,6 +87,21 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="cityGraph.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="level3.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="level3screens.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="level4.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="level4screens.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="wgraph.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

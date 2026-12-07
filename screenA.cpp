@@ -110,7 +110,7 @@ void MainMenuScreen::handleInput()
             else if (instructionButton.getGlobalBounds().contains(click))
                 nextScreen = 3;
             else if (leaderboardButton.getGlobalBounds().contains(click))
-                nextScreen = 26;
+                nextScreen = 14;
             else if (extraButton.getGlobalBounds().contains(click))
                 nextScreen = 99;
 
