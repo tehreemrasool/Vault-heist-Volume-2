@@ -2,7 +2,6 @@
 
 namespace
 {
-    // mark: 0 unseen, 1 on current DFS path, 2 finished
     bool dfsCycle(const WGraph& g, int u, int* mark)
     {
         mark[u] = 1;
@@ -15,8 +14,6 @@ namespace
         return false;
     }
 }
-
-// ======================= Kahn =======================
 TopoRun::TopoRun() : V(0), order(nullptr), orderCount_(0), queueAfter(nullptr), finalIndeg(nullptr), dag(false) {}
 TopoRun::~TopoRun() { clear(); }
 
@@ -48,7 +45,7 @@ bool TopoRun::run(const WGraph& g)
     queueAfter = new int[n];
     finalIndeg = new int[n];
     int* indeg = new int[n];
-    int* q = new int[n];                  // every vertex is enqueued at most once
+    int* q = new int[n];                
 
     indegrees(g, indeg);
     int head = 0, tail = 0;
@@ -71,7 +68,6 @@ bool TopoRun::run(const WGraph& g)
     return true;
 }
 
-// ======================= Bipartite BFS =======================
 BipartiteRun::BipartiteRun() : V(0), steps(nullptr), stepCount(0), color(nullptr), parent(nullptr),
 depth(nullptr), cycle(nullptr), cycleLen(0), bip(true) {
 }
@@ -84,8 +80,6 @@ void BipartiteRun::clear()
     stepCount = 0; cycleLen = 0; V = 0; bip = true;
 }
 
-// u and v are adjacent with the same colour. In a BFS tree that means equal depth, so
-// u -> ... -> lca <- ... <- v plus the edge (v,u) is an odd cycle.
 void BipartiteRun::buildCycle(int u, int v)
 {
     int a = u, b = v;
@@ -101,7 +95,7 @@ void BipartiteRun::buildCycle(int u, int v)
     int start = cycleLen;
     x = v;
     while (x != lca) { cycle[cycleLen++] = x; x = parent[x]; }
-    for (int i = start, j = cycleLen - 1; i < j; i++, j--)      // reverse the v side
+    for (int i = start, j = cycleLen - 1; i < j; i++, j--)    
     {
         int t = cycle[i]; cycle[i] = cycle[j]; cycle[j] = t;
     }
@@ -112,7 +106,7 @@ void BipartiteRun::run(const WGraph& g)
     clear();
     V = g.vertexCount();
     int n = V > 0 ? V : 1;
-    steps = new BipartiteStep[n + 1];     // V colourings + at most one conflict
+    steps = new BipartiteStep[n + 1];    
     color = new int[n];
     parent = new int[n];
     depth = new int[n];
@@ -157,7 +151,6 @@ void BipartiteRun::run(const WGraph& g)
     delete[] q;
 }
 
-// ======================= GraphValidator =======================
 bool GraphValidator::hasDirectedCycle(const WGraph& g)
 {
     int V = g.vertexCount();

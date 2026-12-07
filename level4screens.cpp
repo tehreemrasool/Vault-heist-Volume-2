@@ -2,9 +2,6 @@
 #include <cmath>
 #include <iostream>
 
-// =====================================================================
-//  SequenceScreen (shared)
-// =====================================================================
 SequenceScreen::~SequenceScreen() { delete g; }
 
 void SequenceScreen::setup(const string& jsonPath, const string& bgPath,
@@ -24,7 +21,7 @@ void SequenceScreen::setup(const string& jsonPath, const string& bgPath,
 void SequenceScreen::onEnter()
 {
     isActive = true;
-    nextScreen = ownId;      // must be the level's own ID or gameLoop leaves at once
+    nextScreen = ownId;
     restartAll();
 }
 void SequenceScreen::restartAll()
@@ -119,7 +116,6 @@ int SequenceScreen::vertexAt(Vector2f p) const
     return -1;
 }
 
-// One STEP: advances past a solved map, or lets the level do one algorithm move.
 bool SequenceScreen::stepOnce()
 {
     if (won || failed) return false;
@@ -127,7 +123,6 @@ bool SequenceScreen::stepOnce()
     return demoStep();
 }
 
-// ---------------------------------------------------------------- input
 void SequenceScreen::handleInput()
 {
     Event e;
@@ -157,7 +152,7 @@ void SequenceScreen::handleInput()
         if (won) { nextScreen = nextLevelId; continue; }
         if (restartBtn.contains(click)) { restartAll(); continue; }
         if (waitNext) { advanceMap(); continue; }
-        if (running) continue;                       // auto-play in progress
+        if (running) continue;
 
         if (stepBtn.contains(click)) { demo = true; stepOnce(); }
         else if (runBtn.contains(click)) { demo = true; running = true; timer = 0.f; }
@@ -175,15 +170,13 @@ void SequenceScreen::update(float dt)
     if (won || failed) running = false;
     if (!running) return;
     timer += dt;
-    float need = waitNext ? 1.6f : 0.6f;     // linger on a solved map so the result can be seen
+    float need = waitNext ? 1.6f : 0.6f;
     if (timer >= need)
     {
         timer = 0.f;
         if (!stepOnce()) running = false;
     }
 }
-
-// ---------------------------------------------------------------- drawing helpers
 void SequenceScreen::drawText(const string& s, float x, float y, int size, Color color, bool centered)
 {
     Text t(s, font, size);
@@ -235,7 +228,6 @@ void SequenceScreen::drawDashed(Vector2f a, Vector2f b, float thickness, Color c
     }
 }
 
-// Triangle pointing at b, stopping just outside b's circle.
 void SequenceScreen::drawArrowHead(Vector2f a, Vector2f b, Color color)
 {
     Vector2f d = b - a;
@@ -306,7 +298,6 @@ void SequenceScreen::draw()
         return;
     }
 
-    // mistake indicator (filled red box with X = mistake made)
     drawText("MISTAKES", 960, 36, 22, LIGHT);
     for (int i = 0; i < maxMistakes; i++)
     {
@@ -363,9 +354,6 @@ void SequenceScreen::draw()
     }
 }
 
-// =====================================================================
-//  Level 4.1 - Kahn topological sort
-// =====================================================================
 LevelFourOne::LevelFourOne(RenderWindow& win) : SequenceScreen(win)
 {
     setup("assets/levels/level4_1.json", "assets/pictures/level4.1.jpeg", 10, 11, "LEVEL 4.1  -  SCHEDULE THE HEIST");
@@ -481,8 +469,6 @@ void LevelFourOne::finishDag()
     mapDone();
 }
 
-// STEP: schedule the first district (in reference order) that is not scheduled yet;
-// if nothing is left but the map is not finished, declare IMPOSSIBLE.
 bool LevelFourOne::demoStep()
 {
     if (won || failed) return false;
@@ -508,7 +494,7 @@ void LevelFourOne::drawBoard()
         Vector2f a = pos(e.u), b = pos(e.v);
         if (declaredImpossible && !removed[e.u] && !removed[e.v])
         {
-            drawDashed(a, b, 5.f, RED);              // dashed red = inside the stuck region
+            drawDashed(a, b, 5.f, RED);
             drawArrowHead(a, b, RED);
         }
         else if (removed[e.u])
@@ -590,12 +576,9 @@ bool LevelFourOne::clickExtra(Vector2f p)
     return true;
 }
 
-// =====================================================================
-//  Level 4.2 - Bipartite BFS two-colouring
-// =====================================================================
 LevelFourTwo::LevelFourTwo(RenderWindow& win) : SequenceScreen(win)
 {
-    setup("assets/levels/level4_2.json", "assets/pictures/level4.2.jpeg", 11, 2, "LEVEL 4.2  -  CREW ASSIGNMENT");
+    setup("assets/levels/level4_2.json", "assets/pictures/level4.2.jpeg", 11, 12, "LEVEL 4.2  -  CREW ASSIGNMENT");
     hintText = "Click a district, then TEAM A, TEAM B or CONFLICT. District 0 is Team A.";
     explainA = "BFS two-colouring gives each new neighbour the opposite team of the district that found it.";
     explainB = "A district with neighbours in both teams closes an odd cycle: the graph is not bipartite.";
@@ -619,8 +602,6 @@ void LevelFourTwo::startMap()
     feedbackColor = LIGHT;
 }
 
-// A district may be handled next if it touches an assigned district, or - when no
-// unassigned district touches one (a whole component is finished) - if it starts a new component.
 bool LevelFourTwo::pickable(int v) const
 {
     if (color[v] != -1) return false;
@@ -788,8 +769,6 @@ void LevelFourTwo::finishConflict()
     mapDone();
 }
 
-// STEP phase 1: select the next district in the reference BFS discovery order.
-// STEP phase 2: apply the correct decision (team, or conflict).
 bool LevelFourTwo::demoStep()
 {
     if (won || failed) return false;
@@ -824,7 +803,7 @@ void LevelFourTwo::drawBoard()
         Vector2f a = pos(e.u), b = pos(e.v);
         if (inProofEdge(i))
         {
-            drawDashed(a, b, 6.f, RED);              // dashed red + X = part of the odd cycle
+            drawDashed(a, b, 6.f, RED);
             Vector2f mid((a.x + b.x) / 2.f, (a.y + b.y) / 2.f);
             RectangleShape box(Vector2f(28.f, 28.f));
             box.setOrigin(14.f, 14.f);
@@ -845,7 +824,7 @@ void LevelFourTwo::drawBoard()
         string tag;
         if (color[i] == 0) { fill = Color(35, 95, 80); outline = GREEN; th = 5.f; tag = "Team A"; }
         else if (color[i] == 1) { fill = Color(90, 60, 130); outline = Color(190, 150, 255); th = 5.f; tag = "Team B"; }
-        else if (pickable(i)) th = 6.f;                       // thick blue = can be handled next
+        else if (pickable(i)) th = 6.f;
 
         if (inProofVertex(i)) { outline = RED; th = 6.f; }
         if (i == conflictVertex) tag = "CONFLICT";

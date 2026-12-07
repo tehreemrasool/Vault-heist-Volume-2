@@ -1,11 +1,9 @@
 #include "level3screens.h"
-#include "cityGraph.h"      // only for drawGraphEdge()
+#include "cityGraph.h"     
 #include <cmath>
 #include <iostream>
 
-// =====================================================================
-//  MstScreen (shared)
-// =====================================================================
+
 MstScreen::~MstScreen()
 {
     delete g;
@@ -71,7 +69,7 @@ void MstScreen::resetCommon()
 void MstScreen::onEnter()
 {
     isActive = true;
-    nextScreen = ownId;      // must be the level's own ID or gameLoop leaves at once
+    nextScreen = ownId;
     resetLevel();
 }
 
@@ -96,7 +94,6 @@ void MstScreen::updateSets()
     for (int i = 0; i < V; i++) sizeOf[rootOf[i]]++;
 }
 
-// Called when the player has V-1 edges: validates with the independent Validator, then scores.
 void MstScreen::finalize()
 {
     string why;
@@ -135,8 +132,6 @@ bool MstScreen::getResult(int& stars, int& score, int& alarm, int& penalties) co
     stars = starCount; score = mstTotal; alarm = mistakes; penalties = mistakes;
     return won;
 }
-
-// Distance from the click to every street (segment); ignores clicks that land on a district circle.
 int MstScreen::edgeAt(Vector2f p) const
 {
     for (int v = 0; v < g->vertexCount(); v++)
@@ -187,7 +182,7 @@ void MstScreen::handleInput()
 
         if (won) { nextScreen = nextLevelId; continue; }
         if (restartBtn.contains(click)) { onEnter(); continue; }
-        if (running) continue;                       // auto-play in progress
+        if (running) continue;
 
         if (stepBtn.contains(click)) { demo = true; demoStep(); }
         else if (runBtn.contains(click)) { demo = true; running = true; timer = 0.f; }
@@ -212,7 +207,6 @@ void MstScreen::update(float dt)
     }
 }
 
-// ---------------------------------------------------------------- drawing helpers
 void MstScreen::drawText(const string& s, float x, float y, int size, Color color, bool centered)
 {
     Text t(s, font, size);
@@ -270,8 +264,6 @@ void MstScreen::drawGraph()
         else if (candidate) drawGraphEdge(window, a, b, 6.f, BLUE);
         else drawGraphEdge(window, a, b, 4.f, GREY);
     }
-
-    // cost labels (text suffix OK / X is the second cue besides colour)
     for (int i = 0; i < E; i++)
     {
         const WEdge& ed = g->edge(i);
@@ -296,7 +288,6 @@ void MstScreen::drawGraph()
         drawText(s, mid.x, mid.y, 22, LIGHT, true);
     }
 
-    // districts
     for (int i = 0; i < V; i++)
     {
         Vector2f p(g->x(i), g->y(i));
@@ -363,8 +354,6 @@ void MstScreen::draw()
         drawText("Check assets/levels and press ESC to return to the map.", 60, 200, 24, GREEN);
         return;
     }
-
-    // mistake indicator (filled red box with X = mistake made)
     drawText("MISTAKES", 960, 36, 22, LIGHT);
     for (int i = 0; i < maxMistakes; i++)
     {
@@ -426,9 +415,7 @@ void MstScreen::draw()
     }
 }
 
-// =====================================================================
-//  Level 3.1 - Kruskal
-// =====================================================================
+
 LevelThreeOne::LevelThreeOne(RenderWindow& win) : MstScreen(win)
 {
     setup("assets/levels/level3_1.json", "assets/pictures/level3.1.jpeg", 8, 9,
@@ -509,7 +496,6 @@ bool LevelThreeOne::clickExtra(Vector2f p)
     return true;
 }
 
-// Step phase 1: select the cheapest unprocessed street (gold). Phase 2: decide it.
 bool LevelThreeOne::demoStep()
 {
     if (won || failed) return false;
@@ -585,13 +571,10 @@ void LevelThreeOne::drawExtraControls()
     drawButton(rejectBtn, "REJECT  (X)", RED, canAct);
 }
 
-// =====================================================================
-//  Level 3.2 - Prim
-// =====================================================================
 LevelThreeTwo::LevelThreeTwo(RenderWindow& win) : MstScreen(win)
 {
     primMode = true;
-    setup("assets/levels/level3_2.json", "assets/pictures/level3.2.jpeg", 9, 2,
+    setup("assets/levels/level3_2.json", "assets/pictures/level3.2.jpeg", 9, 10,
         "LEVEL 3.2  -  POWER THE DISTRICT");
     hintText = "Click the cheapest street leaving the teal tree (blue streets are the candidates).";
     explainA = "Prim grows a single tree and always adds the cheapest street leaving it;";
@@ -645,7 +628,6 @@ void LevelThreeTwo::clickEdge(int e)
     commitEdge(e);
 }
 
-// Step phase 1: highlight the cheapest street leaving the tree (gold). Phase 2: add it.
 bool LevelThreeTwo::demoStep()
 {
     if (won || failed) return false;

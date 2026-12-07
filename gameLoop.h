@@ -25,27 +25,24 @@ inline void gameLoop(RenderWindow& window)
         cout << "Music not loaded!" << endl;
     }
 
-
     MainMenuScreen menu(window);
     Map map(window);
     instructionWindow instructions(window);
     LevelOne level1(window);
+    act1_level2 level2(window);
+    act2_level1 act2_1(window);
+    act2_level2 act2_2(window);
     LevelThreeOne level3_1(window);
     LevelThreeTwo level3_2(window);
     LevelFourOne level4_1(window);
     LevelFourTwo level4_2(window);
-    act1_level2 level2(window);
-    Screen* current = &menu;   
-    int currentId = 0;            
-    act1_level2 act1_level2(window);
-    act2_level1 act2_level1(window);
-    act2_level2 act2_level2(window);
-    act5_level1 act5_level1(window);
-    act5_level2 act5_level2(window);
-
+    act5_level1 act5_1(window);
+    act5_level2 act5_2(window);
+    LeaderboardScreen leaderboard(window);
 
     Screen* current = &menu;
-    int currentId = 1;
+    int currentId = 0;
+
     int pausedId = 0;
     bool transitioning = false;
     bool switched = false;
@@ -55,19 +52,12 @@ inline void gameLoop(RenderWindow& window)
 
     current->onEnter();
 
-
     Clock clock;
     while (window.isOpen())
     {
         float dt = clock.restart().asSeconds();
         int next = current->getNextScreen();
         current->handleInput();
-        if (next == 99)
-        {
-            window.close();
-            break;
-        }
-
         if (next == 99)
         {
             window.close();
@@ -107,6 +97,10 @@ inline void gameLoop(RenderWindow& window)
                     current = &level1;
                 else if (pendingScreen == 5)
                     current = &level2;
+                else if (pendingScreen == 6)
+                    current = &act2_1;
+                else if (pendingScreen == 7)
+                    current = &act2_2;
                 else if (pendingScreen == 8)
                     current = &level3_1;
                 else if (pendingScreen == 9)
@@ -115,15 +109,12 @@ inline void gameLoop(RenderWindow& window)
                     current = &level4_1;
                 else if (pendingScreen == 11)
                     current = &level4_2;
-                    current = &act1_level2;
-                else if (pendingScreen == 6)
-                    current = &act2_level1;
-                else if (pendingScreen == 7)
-                    current = &act2_level2;
                 else if (pendingScreen == 12)
-                    current = &act5_level1;
+                    current = &act5_1;
                 else if (pendingScreen == 13)
-                    current = &act5_level2;
+                    current = &act5_2;
+                else if (pendingScreen == 14)
+                    current = &leaderboard;
 
                 currentId = pendingScreen;
 
@@ -152,9 +143,7 @@ inline void gameLoop(RenderWindow& window)
         }
 
         current->update(dt);
-
         current->draw();
-
 
         if (transitioning)
         {
@@ -177,8 +166,8 @@ inline void gameLoop(RenderWindow& window)
             window.draw(fade);
         }
 
-
         window.display();
     }
-
 }
+
+

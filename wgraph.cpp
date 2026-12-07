@@ -2,7 +2,6 @@
 #include <cstdio>
 #include <cstdlib>
 
-// ======================= WGraph =======================
 WGraph::WGraph(int vertices, int maxEdges) : V(vertices), E(0), maxE(maxEdges)
 {
     labels = new string[V > 0 ? V : 1];
@@ -52,7 +51,6 @@ bool WGraph::hasEdge(int u, int v) const
     return false;
 }
 
-// ======================= UnionFind =======================
 UnionFind::UnionFind(int size) : n(size), comps(size)
 {
     parent = new int[n > 0 ? n : 1];
@@ -78,7 +76,6 @@ bool UnionFind::unite(int a, int b)
     return true;
 }
 
-// ======================= Tiny JSON reader (private to this file) =======================
 namespace
 {
     class JsonValue
@@ -242,15 +239,12 @@ namespace
     }
 }
 
-// ======================= LevelLoader =======================
 WGraph* LevelLoader::load(const string& path, LevelInfo& info, string& error)
 {
     int count = 0;
     return load(path, info, error, 0, count);
 }
 
-// If the file has a "maps" array, map number mapIndex is used (mapCount = how many there are).
-// Otherwise the file itself is the single map (mapCount = 1), which is how Level 3 loads.
 WGraph* LevelLoader::load(const string& path, LevelInfo& info, string& error, int mapIndex, int& mapCount)
 {
     string text;
@@ -316,7 +310,6 @@ WGraph* LevelLoader::load(const string& path, LevelInfo& info, string& error, in
         }
     }
 
-    // id / algorithm come from the top level; the rest prefer the map and fall back to the top level
     const JsonValue* v;
     info.level = (v = root->get("id")) ? v->asString() : "";
     info.title = ((v = src->get("title")) || (v = root->get("title"))) ? v->asString() : "";
